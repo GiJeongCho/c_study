@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ch42 강화학습: MDP·DQN·PPO·RLHF와 금융 RL · C언어 금융 IT 마스터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ch="ch42">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">PART 3 · 머신러닝 &amp; LLM 트랙 · CHAPTER</p>
+  <div class="bignum">42</div>
+  <h1>강화학습 — MDP·DQN·PPO·RLHF와 금융 RL</h1>
+  <p class="lede">지도학습이 "정답을 보고 배운다"면, 강화학습(RL)은 "환경과 상호작용하며 보상으로 배운다"입니다. 1990년대 Q-Learning에서 시작해 2013년 DQN의 Atari 돌파, 2016년 AlphaGo, 2017년 PPO, 그리고 2022년 ChatGPT의 RLHF까지 — RL은 지금 LLM 시대의 숨은 주역이 되었습니다. 이 장은 MDP와 Q·Policy의 기본부터 PPO와 RLHF, 그리고 금융(포트폴리오·집행·시장조성)과 OMS 운영에서 RL이 실제로 쓰이는지, 그리고 쓸 때의 함정까지 다룹니다.</p>
+  <div class="goals"><p class="goals-title">이 장에서 배울 것</p><ul>
+    <li>MDP(Markov Decision Process)의 다섯 요소 — S, A, P, R, γ</li>
+    <li>탐색(Exploration) vs 활용(Exploitation)과 ε-greedy</li>
+    <li>Value 기반 vs Policy 기반, Model-free vs Model-based</li>
+    <li>Q-Learning → DQN → Policy Gradient → Actor-Critic → <b>PPO</b> → SAC</li>
+    <li>AlphaGo·AlphaZero·MuZero — 게임의 혁명</li>
+    <li>LLM의 RLHF·DPO — "사람 선호 정렬"의 핵심</li>
+    <li>금융 RL: 포트폴리오 최적화 · 집행 · 시장조성 · 리스크 관리</li>
+    <li>RL의 한계와 금융에서의 특별한 위험 (비정상성·백테스트 함정·과적합)</li>
+    <li>OMS 운영에서 RL은 어디까지 쓰이는가 (큐잉·오토스케일링·로그 샘플링)</li>
+  </ul></div>
+</header>
+
+<h2 id="s42-1"><span class="num">42-1</span>MDP·탐색/활용·알고리즘 변천사</h2>
+
+<h3 id="s42-1-1">강화학습의 세 축 — Agent·Environment·Reward</h3>
+
+<p>RL의 세팅은 아주 단순합니다: <b>Agent</b>가 <b>State</b>를 보고 <b>Action</b>을 하면, <b>Environment</b>가 다음 state와 <b>Reward</b>를 돌려줍니다. Agent의 목표는 "누적 보상의 기대값을 최대화하는 Policy(상태→행동 분포)"를 배우는 것입니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 260" width="760" role="img" aria-label="RL 기본 루프: Agent-Environment-Reward">
+  <text x="380" y="22" text-anchor="middle" class="bold">강화학습 기본 루프</text>
+
+  <!-- Agent -->
+  <rect class="hl2" x="80" y="80" width="180" height="100" rx="10"/>
+  <text x="170" y="110" text-anchor="middle" class="bold">Agent (Policy π)</text>
+  <text x="170" y="135" text-anchor="middle" class="small">"현재 state에서</text>
+  <text x="170" y="152" text-anchor="middle" class="small">어떤 action을 할까?"</text>
+  <text x="170" y="170" text-anchor="middle" class="small acc">Q(s,a) 또는 π(a|s)</text>
+
+  <!-- Environment -->
+  <rect class="hl" x="500" y="80" width="180" height="100" rx="10"/>
+  <text x="590" y="110" text-anchor="middle" class="bold">Environment</text>
+  <text x="590" y="135" text-anchor="middle" class="small">"action이 들어오면</text>
+  <text x="590" y="152" text-anchor="middle" class="small">다음 state와 reward 반환"</text>
+  <text x="590" y="170" text-anchor="middle" class="small acc">P(s'|s,a), R(s,a)</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M260 110 H 500" />
+  <text x="380" y="100" text-anchor="middle" class="small bold">Action aₜ</text>
+
+  <path class="arrow" d="M500 160 H 260" />
+  <text x="380" y="155" text-anchor="middle" class="small bold">State sₜ₊₁ · Reward rₜ₊₁</text>
+
+  <!-- Reward target -->
+  <text x="380" y="220" text-anchor="middle" class="small">목표: 누적 보상 기대값 최대화 — G = Σ γᵏ·rₖ</text>
+  <text x="380" y="240" text-anchor="middle" class="small acc">γ(0~1): 미래 보상 할인율. γ 작을수록 근시안.</text>
+</svg>
+<figcaption>그림 42-1 RL 루프. Agent-Environment가 state·action·reward를 주고받으며 Policy가 개선된다.</figcaption>
+</figure>
+
+<p><b>MDP의 다섯 요소</b> (Markov Decision Process):</p>
+<ul>
+<li><b>S</b>: 상태 공간 (예: 포트폴리오 보유량, OMS 큐 길이)</li>
+<li><b>A</b>: 행동 공간 (예: 매수/매도/보유, 서버 추가/감소)</li>
+<li><b>P(s'|s,a)</b>: 상태 전이 확률 (모를 수도 있음 → model-free)</li>
+<li><b>R(s,a)</b>: 보상 함수 (예: 다음 날 수익, SLA 위반 횟수의 음수)</li>
+<li><b>γ</b>: 할인율 (0~1). 1에 가까울수록 장기적, 0에 가까울수록 근시안</li>
+</ul>
+
+<div class="box tip"><p class="box-title" data-tag="용어">탐색 vs 활용 (Exploration vs Exploitation)</p>
+<p>Agent는 아는 최선의 행동만 하면 지역 최적에 갇힙니다. 가끔 모르는 행동도 해봐야 더 좋은 전략을 찾습니다. 가장 간단한 전략이 <b>ε-greedy</b>: 확률 ε로 랜덤, (1−ε)로 최선 행동. 초반엔 ε=1로 많이 탐색하고 점점 줄입니다. 금융에선 "탐색"이 실제 돈이 나가는 문제라 특히 어렵습니다 — 백테스트/시뮬레이션으로 대체.</p>
+</div>
+
+<h3 id="s42-1-2">알고리즘 지도 — Value vs Policy, Model-free vs Model-based</h3>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 300" width="760" role="img" aria-label="RL 알고리즘 분류 지도">
+  <text x="380" y="22" text-anchor="middle" class="bold">RL 알고리즘 지도</text>
+
+  <!-- Model-free -->
+  <rect class="box" x="30" y="55" width="340" height="230" rx="10"/>
+  <text x="200" y="78" text-anchor="middle" class="bold">Model-free (모델 모름)</text>
+
+  <!-- Value-based -->
+  <rect class="hl" x="50" y="100" width="140" height="80" rx="6"/>
+  <text x="120" y="122" text-anchor="middle" class="small bold">Value-based</text>
+  <text x="120" y="140" text-anchor="middle" class="small">Q(s,a)를 학습</text>
+  <text x="120" y="158" text-anchor="middle" class="small acc">Q-Learning</text>
+  <text x="120" y="173" text-anchor="middle" class="small acc">DQN, Rainbow</text>
+
+  <!-- Policy-based -->
+  <rect class="hl2" x="210" y="100" width="140" height="80" rx="6"/>
+  <text x="280" y="122" text-anchor="middle" class="small bold">Policy-based</text>
+  <text x="280" y="140" text-anchor="middle" class="small">π(a|s) 직접 학습</text>
+  <text x="280" y="158" text-anchor="middle" class="small acc">REINFORCE</text>
+  <text x="280" y="173" text-anchor="middle" class="small acc">PPO, TRPO</text>
+
+  <!-- Actor-Critic -->
+  <rect class="hl" x="50" y="200" width="300" height="70" rx="6"/>
+  <text x="200" y="222" text-anchor="middle" class="small bold">Actor-Critic (둘 결합)</text>
+  <text x="200" y="240" text-anchor="middle" class="small">Actor=정책, Critic=가치 함수</text>
+  <text x="200" y="258" text-anchor="middle" class="small acc">A3C, A2C, SAC, DDPG, TD3</text>
+
+  <!-- Model-based -->
+  <rect class="box" x="400" y="55" width="330" height="230" rx="10"/>
+  <text x="565" y="78" text-anchor="middle" class="bold">Model-based (모델 학습)</text>
+
+  <rect class="hl" x="420" y="100" width="290" height="80" rx="6"/>
+  <text x="565" y="122" text-anchor="middle" class="small bold">Planning + Model Learning</text>
+  <text x="565" y="140" text-anchor="middle" class="small">환경 모델 P(s'|s,a)를 학습해 시뮬레이션</text>
+  <text x="565" y="158" text-anchor="middle" class="small acc">AlphaGo (MCTS + value·policy nn)</text>
+  <text x="565" y="173" text-anchor="middle" class="small acc">AlphaZero · MuZero · Dreamer</text>
+
+  <rect class="hl2" x="420" y="200" width="290" height="70" rx="6"/>
+  <text x="565" y="222" text-anchor="middle" class="small bold">장점: 샘플 효율 ★★★</text>
+  <text x="565" y="240" text-anchor="middle" class="small">모델이 틀리면 치명적</text>
+  <text x="565" y="258" text-anchor="middle" class="small acc">게임·로보틱스에서 강세</text>
+</svg>
+<figcaption>그림 42-2 RL 알고리즘 지도. 산업계 LLM/금융에선 model-free policy-based(PPO)가 사실상 표준.</figcaption>
+</figure>
+
+<h3 id="s42-1-3">알고리즘 변천사 — 1989년부터 지금까지</h3>
+
+<div class="tbl"><table>
+<thead><tr><th>알고리즘</th><th>년도</th><th>핵심 아이디어</th><th>의미</th></tr></thead>
+<tbody>
+<tr><td><b>Q-Learning</b></td><td>1989</td><td>Q(s,a)를 테이블로 저장·반복 업데이트</td><td>RL의 기본 공식 Bellman equation</td></tr>
+<tr><td>SARSA</td><td>1994</td><td>On-policy Q-update</td><td>Q-Learning의 사촌</td></tr>
+<tr><td><b>DQN</b> (DeepMind)</td><td>2013</td><td>Q를 CNN으로 근사, Experience Replay, Target Network</td><td>Atari 49게임을 픽셀만 보고 학습. 딥 RL 혁명</td></tr>
+<tr><td>Rainbow DQN</td><td>2017</td><td>DQN의 7가지 개선 통합</td><td>DQN의 완성형</td></tr>
+<tr><td>REINFORCE</td><td>1992</td><td>정책을 직접 미분해 업데이트</td><td>Policy Gradient의 시조</td></tr>
+<tr><td>A3C / A2C</td><td>2016</td><td>Actor-Critic + 비동기 병렬</td><td>CPU에서도 빠르게 학습</td></tr>
+<tr><td>TRPO</td><td>2015</td><td>정책 변화 폭을 KL로 제한</td><td>안정적이지만 복잡</td></tr>
+<tr><td><b>PPO</b> (OpenAI)</td><td>2017</td><td>Clip으로 TRPO의 안정성을 단순하게</td><td>지금도 산업계 표준. ChatGPT RLHF도 PPO</td></tr>
+<tr><td>DDPG · TD3 · SAC</td><td>2015~2018</td><td>연속 행동 공간 Actor-Critic</td><td>로보틱스·자율주행</td></tr>
+<tr><td><b>AlphaGo</b></td><td>2016</td><td>MCTS + policy·value nn</td><td>바둑 세계 챔피언 격파</td></tr>
+<tr><td><b>AlphaZero</b></td><td>2017</td><td>자기 자신과만 두며 백지에서 학습</td><td>바둑·체스·쇼기 모두 SOTA</td></tr>
+<tr><td><b>MuZero</b></td><td>2019</td><td>규칙도 모르고 학습</td><td>Atari·바둑·체스까지 하나로</td></tr>
+<tr><td><b>RLHF</b></td><td>2017·2022</td><td>사람 선호 데이터로 RL (PPO)</td><td>ChatGPT·Claude의 핵심</td></tr>
+<tr><td><b>DPO</b></td><td>2023</td><td>보상 모델 없이 선호 데이터로 직접 LLM 학습</td><td>RLHF보다 단순·안정, 요즘 선호</td></tr>
+<tr><td>GRPO</td><td>2024</td><td>Group Relative Policy Optimization</td><td>DeepSeek R1 추론모델의 핵심</td></tr>
+</tbody></table></div>
+
+<h2 id="s42-2"><span class="num">42-2</span>Deep RL(DQN·PPO·SAC)·RLHF·금융 RL</h2>
+
+<h3 id="s42-2-1">DQN — "픽셀 보고 Atari를 하다" (2013)</h3>
+
+<p>딥마인드가 2013년 공개한 DQN은 세 가지 트릭으로 "Q-table을 CNN으로 근사" 문제를 안정화했습니다.</p>
+<ul>
+<li><b>Experience Replay</b>: 과거 (s, a, r, s') 경험을 버퍼에 저장하고 랜덤 샘플링 → 연속 데이터의 상관을 깨 안정</li>
+<li><b>Target Network</b>: 타깃 Q를 "느리게 갱신되는 복사본"으로 분리 → 발산 방지</li>
+<li><b>CNN</b>: 게임 화면 픽셀을 그대로 입력</li>
+</ul>
+
+<figure class="code"><figcaption>DQN 손실 함수 — PyTorch로 보는 핵심 4줄</figcaption>
+<pre><code class="language-python">import torch, torch.nn.functional as F
+
+def dqn_loss(q_net, target_net, batch, gamma=0.99):
+    s, a, r, s_next, done = batch
+    q      = q_net(s).gather(1, a.unsqueeze(1)).squeeze(1)       # Q(s,a)
+    q_next = target_net(s_next).max(1)[0].detach()               # max_a' Q_target(s', a')
+    target = r + gamma * q_next * (1 - done)                      # Bellman target
+    return F.smooth_l1_loss(q, target)                            # Huber loss
+</code></pre></figure>
+
+<h3 id="s42-2-2">PPO — 산업계의 사실상 표준 (2017)</h3>
+
+<p>PPO(Proximal Policy Optimization)는 OpenAI가 2017년 발표했고, 복잡했던 TRPO의 KL 제약을 "clip 트릭" 하나로 단순화했습니다. 결과: 코드 몇 백 줄로 안정적인 Policy Gradient. ChatGPT·Claude·Llama 3의 <b>RLHF도 전부 PPO</b>를 씁니다.</p>
+
+<figure class="code"><figcaption>PPO의 핵심 — Clipped Objective</figcaption>
+<pre><code class="language-python">def ppo_loss(logp_new, logp_old, advantage, clip=0.2):
+    ratio = (logp_new - logp_old).exp()                           # π_new / π_old
+    unclipped = ratio * advantage
+    clipped   = torch.clamp(ratio, 1 - clip, 1 + clip) * advantage
+    return -torch.min(unclipped, clipped).mean()                   # 음수의 최소값 = 최대화할 하한
+</code></pre></figure>
+
+<p>"정책 변화 비율이 1 바깥 clip 바깥으로 못 벗어나게" 막는 것뿐. 이것만으로 TRPO 수준 안정성.</p>
+
+<h3 id="s42-2-3">RLHF — LLM에 "사람 선호"를 주입하는 법</h3>
+
+<p>Pretrained LLM은 "다음 토큰 확률"을 맞출 뿐 "유용·무해·정직"에 맞춰져 있지 않습니다. RLHF는 세 단계로 이걸 바로잡습니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 240" width="760" role="img" aria-label="RLHF 3단계: SFT - Reward Model - PPO">
+  <text x="380" y="22" text-anchor="middle" class="bold">RLHF 3단계</text>
+
+  <rect class="hl" x="20" y="55" width="220" height="150" rx="10"/>
+  <text x="130" y="78" text-anchor="middle" class="bold">① SFT (Supervised Fine-Tuning)</text>
+  <text x="130" y="100" text-anchor="middle" class="small">"질문-좋은 답변" 쌍으로</text>
+  <text x="130" y="118" text-anchor="middle" class="small">LLM에 지도학습</text>
+  <text x="130" y="140" text-anchor="middle" class="small">결과: 지시 따르는 모델</text>
+  <text x="130" y="170" text-anchor="middle" class="small acc">출력: SFT 모델</text>
+  <text x="130" y="190" text-anchor="middle" class="small">(아직 "선호" 정렬 X)</text>
+
+  <path class="arrow" d="M240 130 H 275"/>
+
+  <rect class="hl2" x="275" y="55" width="220" height="150" rx="10"/>
+  <text x="385" y="78" text-anchor="middle" class="bold">② Reward Model</text>
+  <text x="385" y="100" text-anchor="middle" class="small">사람이 "A가 B보다 낫다"</text>
+  <text x="385" y="118" text-anchor="middle" class="small">선호 쌍 수만 건 수집</text>
+  <text x="385" y="140" text-anchor="middle" class="small">RM이 그 선호를 학습</text>
+  <text x="385" y="170" text-anchor="middle" class="small acc">출력: R(prompt, response)</text>
+  <text x="385" y="190" text-anchor="middle" class="small">점수 함수</text>
+
+  <path class="arrow" d="M495 130 H 530"/>
+
+  <rect class="box" x="530" y="55" width="220" height="150" rx="10"/>
+  <text x="640" y="78" text-anchor="middle" class="bold">③ PPO로 LLM 강화학습</text>
+  <text x="640" y="100" text-anchor="middle" class="small">SFT 모델이 답변 생성</text>
+  <text x="640" y="118" text-anchor="middle" class="small">RM이 보상 →</text>
+  <text x="640" y="140" text-anchor="middle" class="small">PPO로 LLM 업데이트</text>
+  <text x="640" y="170" text-anchor="middle" class="small acc">+ KL 패널티로 원 모델에서</text>
+  <text x="640" y="188" text-anchor="middle" class="small">너무 벗어나지 않게</text>
+</svg>
+<figcaption>그림 42-3 RLHF. SFT 모델이 생성한 답에 Reward Model이 점수를 매기면, PPO가 그 점수를 최대화하는 방향으로 LLM을 업데이트.</figcaption>
+</figure>
+
+<p><b>DPO (Direct Preference Optimization, 2023)</b>: RLHF의 3단계가 복잡·불안정해서, "보상모델 없이" 선호 데이터로 바로 LLM을 업데이트하는 방식. 수식적으로 PPO + RM과 동치면서 훨씬 단순. 2024년 이후 많은 오픈 모델이 DPO·IPO·KTO 같은 선호 최적화를 씁니다.</p>
+
+<p><b>GRPO (DeepSeek 2024)</b>: 추론 능력이 필요한 작업(수학·코딩)에서, "하나의 질문에 여러 답을 생성 → 그룹 내 상대 보상"으로 안정 학습. DeepSeek R1의 추론 능력이 여기서 나왔습니다.</p>
+
+<h3 id="s42-2-4">금융에서의 RL — 어디에, 어떻게</h3>
+
+<p>RL은 "순차적 결정"에 특히 맞습니다. 금융은 매 시각 포지션·주문·헤지를 결정하는 순차적 결정의 보고입니다. 다만 금융 특유의 함정이 많습니다.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>영역</th><th>State</th><th>Action</th><th>Reward</th><th>대표 접근</th></tr></thead>
+<tbody>
+<tr><td><b>포트폴리오 최적화</b></td><td>보유 비중·가격·변동성</td><td>리밸런싱 비중</td><td>Sharpe·CVaR·수익률</td><td>PPO, SAC, Deep Policy</td></tr>
+<tr><td><b>집행 알고리즘</b></td><td>남은 수량·시장 유동성·시간</td><td>슬라이스 크기·공격성</td><td>−체결 비용 (impact + slippage)</td><td>DQN, PPO</td></tr>
+<tr><td><b>시장 조성 (Market Making)</b></td><td>재고·bid-ask·주문흐름</td><td>bid/ask 호가 위치</td><td>스프레드 수익 − 재고 리스크</td><td>Avellaneda-Stoikov + Deep RL</td></tr>
+<tr><td><b>옵션 헤지</b></td><td>델타·감마·시간</td><td>헤지 수량</td><td>−재해지 비용·pnl 변동</td><td>Deep Hedging (BNP, 2019)</td></tr>
+<tr><td><b>리스크·VaR 관리</b></td><td>포지션·시장 변동성·상관</td><td>리스크 한도 조정</td><td>−CVaR, −최대낙폭</td><td>Constrained RL</td></tr>
+<tr><td><b>신용 승인 (한도)</b></td><td>고객 프로파일·이력</td><td>한도 상향/유지/하향</td><td>장기 손익·연체 패널티</td><td>Offline RL</td></tr>
+</tbody></table></div>
+
+<figure class="code"><figcaption>집행 RL 환경 뼈대 — Gym 스타일</figcaption>
+<pre><code class="language-python">import gym, numpy as np
+
+class ExecutionEnv(gym.Env):
+    """TWAP 넘어 '잔량·유동성에 맞춰 슬라이스' 학습"""
+    def __init__(self, lob_data, target_qty, horizon=390):
+        self.lob      = lob_data          # 호가창 과거 데이터
+        self.target   = target_qty         # 체결해야 할 수량
+        self.horizon  = horizon            # 1분봉 × 390 = 1 거래일
+        self.action_space      = gym.spaces.Box(0, 1, (1,))   # 다음 1분 체결 비율
+        self.observation_space = gym.spaces.Box(-10, 10, (12,))
+
+    def reset(self):
+        self.t, self.remain = 0, self.target
+        return self._obs()
+
+    def step(self, a):
+        slice_qty = float(a[0]) * self.remain
+        price = self._execute(slice_qty)                       # 시장 임팩트 모델링
+        cost  = (price - self.lob[self.t, 'mid']) * slice_qty  # 벤치마크 대비 손실
+        self.remain -= slice_qty
+        self.t += 1
+        done = self.t >= self.horizon or self.remain &lt;= 0
+        if done and self.remain &gt; 0:
+            cost += penalty_for_unfilled(self.remain)          # 미체결 패널티
+        return self._obs(), -cost, done, {}
+
+    def _obs(self):
+        return np.array([self.remain/self.target,
+                         self.t/self.horizon,
+                         *self.lob[self.t, 'features']])
+</code></pre></figure>
+
+<div class="box warn"><p class="box-title" data-tag="가장 중요">금융 RL의 네 가지 함정</p>
+<ol>
+<li><b>데이터 비정상성(non-stationarity)</b>: 시장 분포가 시간에 따라 바뀜. 과거 데이터로 학습한 정책이 현재 시장에선 완전히 다른 결과. "regime change" 감지 필수.</li>
+<li><b>백테스트 함정</b>: Agent가 "과거 데이터의 특정 사건"에 과적합. Walk-forward·k-fold·out-of-sample이 지도학습보다 훨씬 중요. 데이터 누수 조심(ch34 참조).</li>
+<li><b>탐색 비용</b>: 실제 돈으로 탐색하면 즉시 손실. 반드시 시뮬레이터·종이거래로 학습 후, 아주 작은 포지션으로 점진적 전개(canary 배포).</li>
+<li><b>리워드 설계의 함정</b>: "수익만" 보상하면 미친 리스크를 탐. Sharpe·CVaR·drawdown 제약 등 "안전한 보상"이 핵심. Constrained RL 또는 보상 shaping.</li>
+</ol>
+<p>그래서 많은 금융 기관이 RL을 "직접 집행 결정"보단 "집행 보조", "리밸런싱 추천" 등 사람 승인 루프 안에서 씁니다.</p>
+</div>
+
+<h2 id="s42-3"><span class="num">42-3</span>OMS 운영에서의 RL과 그 한계</h2>
+
+<h3 id="s42-3-1">OMS 운영에 RL이 쓰일 수 있는 곳</h3>
+
+<p>퀀트 전략 수준의 RL은 리서치팀 담당이지만, OMS 운영(인프라) 쪽에서도 RL이 조용히 쓰입니다.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>영역</th><th>Action</th><th>Reward</th><th>대표 사례</th></tr></thead>
+<tbody>
+<tr><td>자동 스케일링</td><td>서버 수 ±</td><td>−비용 − SLA 위반</td><td>클라우드 autoscaler (AWS 등 내부에서 RL 혼용)</td></tr>
+<tr><td>큐잉·라우팅</td><td>어느 큐로 전문 보낼지</td><td>−지연, −drop</td><td>DeepMind 데이터센터 쿨링 최적화 (40% 절감, 2016)</td></tr>
+<tr><td>로그 샘플링 비율 조정</td><td>sample rate 0~1</td><td>−정보 손실 − 저장비용</td><td>LinkedIn·Netflix 로그 파이프라인</td></tr>
+<tr><td>캐시 교체 정책</td><td>evict할 항목</td><td>−miss rate</td><td>MIT LeCaR (2018)</td></tr>
+<tr><td>DB 쿼리 플랜</td><td>조인 순서</td><td>−실행시간</td><td>MSR Neo (2019)</td></tr>
+<tr><td>알림 라우팅</td><td>누구에게·언제·어떤 채널</td><td>−MTTR, −과도 호출</td><td>PagerDuty·Datadog 실험</td></tr>
+</tbody></table></div>
+
+<p>다만 OMS에서 "실제 집행"에 RL을 쓰기는 아직 희박합니다. 이유:</p>
+<ul>
+<li><b>규제·감사</b>: 매 결정이 설명 가능해야 함. Black-box RL은 금감원 검사 대응 어려움.</li>
+<li><b>안정성 우선</b>: 하루 몇 조원이 오가는 시스템에서 "탐색"은 리스크가 비대칭적으로 큼.</li>
+<li><b>데이터 양</b>: 희귀한 장애·사고를 RL이 배우기엔 샘플이 부족.</li>
+</ul>
+
+<div class="box fin"><p class="box-title" data-tag="퀀트 실무">하나증권 OMS 운영자 관점에서의 현실적 RL</p>
+<ul>
+<li>직접 RL 모델을 운영에 넣는 경우는 드물다. 대부분 리서치팀의 결과물.</li>
+<li>운영자는 (1) RL이 어떤 결정을 왜 내렸는지 로그로 검증, (2) regime change가 왔을 때 자동 중단(circuit breaker)이 동작하는지 모니터링, (3) 집행 RL이 "허용 범위" 안에서 움직이는지 constraint 체크.</li>
+<li>LLM 쪽 RLHF는 이미 모든 사용 LLM에 내장되어 있음 — 체감하진 못하지만 Claude/GPT의 "지시 따르기"의 뿌리.</li>
+<li>인프라 RL(오토스케일링·캐시)은 클라우드/DB 벤더가 내부에서 쓰고 있고, 운영자는 그 지표만 보면 충분.</li>
+</ul>
+</div>
+
+<h3 id="s42-3-2">강화학습의 일반적 한계</h3>
+
+<ul>
+<li><b>샘플 비효율</b>: 수백만~수십억 스텝이 필요. 시뮬레이터 없으면 비현실적.</li>
+<li><b>리워드 설계 의존</b>: 보상 함수에 조금만 틈이 있으면 "리워드 해킹"이 발생. 예: "쓰레기 많이 치웠다 = 쓰레기를 많이 흘렸다."</li>
+<li><b>비결정성·재현 어려움</b>: 같은 설정에도 시드에 따라 결과가 크게 다름. 논문도 재현이 어려울 때 많음.</li>
+<li><b>분포 변화</b>: 학습 환경과 실배포 환경이 다르면 급격히 깨짐 (sim-to-real gap).</li>
+<li><b>해석 어려움</b>: "왜 이 행동을 했는가"가 설명이 어려움. 규제 영역에서 치명.</li>
+<li><b>안전·탐색</b>: 탐색 중 치명적 실패 발생 가능 (safe RL이 아직 미성숙).</li>
+</ul>
+
+<div class="ex"><p class="ex-title">예제 42-1 — 보상 설계 <span class="lv">난이도 ★★☆</span></p>
+<p>어느 리서치팀이 "하루 수익률 최대화"만 보상으로 두고 포트폴리오 RL을 돌렸더니, 백테스트는 샤프 3.0인데 실매매에선 월 15% 손실. 왜 그랬고, 어떻게 보상을 재설계하겠습니까?</p>
+<details><summary>정답과 해설 보기</summary>
+<ol>
+<li><b>원인 ①: 거래비용 미반영</b> — 백테스트에선 수수료·슬리피지·임팩트가 빠져 "회전율을 극대화"하는 전략이 득세. 실매매에선 비용으로 수익이 사라짐.</li>
+<li><b>원인 ②: Risk-ignoring reward</b> — 수익률만 보상하면 레버리지를 극단으로 올리는 쪽으로 수렴. 꼬리 리스크를 아예 안 봄.</li>
+<li><b>원인 ③: 데이터 누수·과적합</b> — Agent가 과거 특정 급등 종목에만 집중, 미래 분포에 일반화 안 됨.</li>
+<li><b>원인 ④: 비정상성</b> — 2020~2022 저금리·급등 장에 학습된 Agent가 2023 이후 긴축장에선 상반된 신호를 받음.</li>
+</ol>
+<p>재설계:</p>
+<ul>
+<li><code>reward = daily_return − λ₁·turnover_cost − λ₂·drawdown − λ₃·leverage_penalty</code></li>
+<li>Sharpe/CVaR 기반 보상으로 변경, 레버리지·회전율 상한을 constraint로 둠(Constrained RL).</li>
+<li>Walk-forward 평가 + 월별 regime 체크 + canary 배포 (0.1% 자본 → 1% → 5% ...).</li>
+<li>최종 매매는 사람 승인 큐로 분리. RL은 "추천"만, 집행은 사람.</li>
+</ul>
+<p>핵심: 금융에서는 "보상을 다각화하고, 제약을 constraint로, 집행은 사람"이 거의 모든 성공한 금융 RL의 공통점.</p>
+</details></div>
+
+<h2 id="s42-key">핵심 정리</h2>
+<ul class="summary-list">
+<li>RL은 Agent가 Environment와 상호작용하며 누적 보상을 최대화하는 Policy를 학습. MDP(S·A·P·R·γ) 프레임.</li>
+<li>탐색(Exploration) vs 활용(Exploitation). ε-greedy·엔트로피 보너스로 균형.</li>
+<li>Value-based(Q-Learning·DQN) vs Policy-based(PG·PPO) vs Actor-Critic(A2C·SAC) · Model-free vs Model-based(AlphaGo·MuZero).</li>
+<li>DQN(2013)은 Experience Replay + Target Network + CNN으로 Atari 돌파. 딥 RL 혁명 시발점.</li>
+<li>PPO(2017)는 clip 트릭 하나로 안정성 확보. 산업계·RLHF의 사실상 표준.</li>
+<li>RLHF: SFT → Reward Model → PPO. ChatGPT·Claude의 "선호 정렬"의 뿌리.</li>
+<li>DPO(2023)는 보상모델 없이 선호 데이터로 바로 LLM 업데이트. RLHF보다 안정·단순.</li>
+<li>GRPO(2024, DeepSeek)는 추론 전용 RL. DeepSeek R1의 핵심.</li>
+<li>금융 RL: 포트폴리오·집행·시장조성·헤지·리스크. 함정 넷: 비정상성·백테스트·탐색비용·보상설계.</li>
+<li>OMS 직접 집행에 RL은 희박. 오토스케일링·큐잉·캐시·DB 쿼리플랜 등 인프라 쪽에서 간접 사용.</li>
+<li>원칙: 금융에선 보상을 다각화(Sharpe·CVaR·drawdown), constraint 설정, canary 배포, 집행은 사람.</li>
+</ul>
+
+<h2 id="s42-cs">면접 질문</h2>
+<div class="box iv"><p class="box-title" data-tag="면접">자주 나오는 질문</p>
+<details><summary>Q1. 강화학습이 지도학습·비지도학습과 어떻게 다른가요?</summary><p>지도학습은 "입력→정답" 쌍을 보고 함수를 배웁니다. 비지도학습은 라벨 없는 데이터의 구조를 찾습니다. 강화학습은 환경과 상호작용하며 "행동의 보상"으로 정책을 배웁니다. 핵심 차이: (1) 정답이 아니라 보상, (2) 순차적 결정, (3) 지연 보상(delayed reward)과 신용 할당(credit assignment), (4) 탐색-활용 트레이드오프. 지도학습이 "답을 보고 배운다"면 RL은 "해보고 배운다"입니다.</p></details>
+<details><summary>Q2. DQN의 Experience Replay와 Target Network는 왜 필요한가요?</summary><p>Q-learning + 뉴럴넷은 두 가지 발산 요인이 있습니다. (1) 연속 상태 샘플의 상관이 커 "최근 샘플"에 과적합 → <b>Experience Replay</b>로 과거 (s,a,r,s')를 저장해 랜덤 샘플링하면 iid에 가까워져 안정. (2) 타깃 Q도 같은 네트워크로 계산하면 "자기 자신을 쫓는" 발산 → <b>Target Network</b>를 느리게 갱신되는 복사본으로 분리하면 타깃이 고정되어 수렴. 이 두 트릭으로 Atari 수준의 복잡성에서 Q-learning이 처음 작동했습니다.</p></details>
+<details><summary>Q3. PPO가 왜 그렇게 많이 쓰이나요?</summary><p>세 가지 때문입니다. (1) <b>안정성</b>: clip 트릭으로 "정책이 한 번에 너무 크게 바뀌지 않도록" 막아 TRPO의 KL 제약 효과를 단순하게 재현. (2) <b>구현 간단</b>: 수십 줄로 가능. (3) <b>일반성</b>: 연속·이산 행동, on-policy, Actor-Critic 모두 지원. 그 결과 로보틱스·게임·LLM RLHF 등 거의 모든 산업 영역에서 PPO가 베이스라인입니다. ChatGPT·Claude·Llama의 RLHF도 전부 PPO 변종.</p></details>
+<details><summary>Q4. RLHF와 DPO의 차이는?</summary><p>RLHF는 세 단계: (1) SFT, (2) 선호 데이터로 Reward Model 학습, (3) PPO로 LLM을 RM 점수 최대화 방향으로 업데이트. 복잡·불안정·GPU 메모리 많이 씀. DPO는 RLHF와 수학적으로 동치임을 증명하면서 "RM 없이" 선호 데이터로 바로 LLM 업데이트. 결과: 지도학습처럼 안정, 하이퍼파라미터도 적음. 2024년 이후 Llama·Mistral·Qwen 등 많은 오픈 모델이 DPO·IPO·KTO 같은 선호 최적화를 사용합니다. RLHF는 여전히 ChatGPT·Claude의 뿌리로 남아 있고 성능 상한은 조금 더 높다는 평가.</p></details>
+<details><summary>Q5. 금융에서 RL이 가장 잘 작동하는 영역과 함정은?</summary><p>잘 작동: (1) <b>집행 알고리즘</b> — TWAP/VWAP 넘어 유동성·임팩트에 적응, (2) <b>옵션 헤지(Deep Hedging)</b> — Black-Scholes 가정을 넘어 거래비용·불연속 재해지 반영, (3) <b>시장조성</b> — 재고 리스크와 스프레드 수익 균형. 함정: (a) 과거 데이터로 학습해도 regime이 바뀌면 깨짐(비정상성), (b) 거래비용·슬리피지 없는 백테스트는 환상, (c) 수익만 보상하면 극단 레버리지, (d) 탐색 자체가 돈. 그래서 성공한 사례는 모두 "보상 다각화 + constraint + 사람 승인 루프" 공통. 집행 결정은 사람이, RL은 추천만.</p></details>
+<details><summary>Q6. OMS 운영에서 RL은 어디까지 쓰이나요?</summary><p>직접 "주문 집행" 결정에는 거의 안 씁니다 — 규제·감사·설명가능성 요구가 크고 블랙박스 리스크가 비대칭적. 대신 인프라 쪽에서 간접적으로 (1) 오토스케일링(AWS 내부), (2) 큐잉·캐시 교체(LeCaR 등), (3) DB 쿼리 플랜 최적화(Neo), (4) 알림 라우팅. 운영자가 봐야 할 포인트는 "리서치 RL이 허용 범위 안에서 움직이는지", "regime change 때 circuit breaker가 동작하는지", "모든 결정의 로그·감사"입니다. LLM의 RLHF는 이미 모든 사용 모델에 내장되어 있어 체감은 못 하지만 뿌리로 작동합니다.</p></details>
+</div>
+
+</main>
+</div></div>
+<script src="assets/app.js"></script>
+</body>
+</html>

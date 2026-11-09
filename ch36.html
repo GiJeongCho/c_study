@@ -32,7 +32,9 @@
     <li>연관규칙(장바구니 분석)과 OMS 거래 패턴 분석</li>
     <li>이상탐지(Isolation Forest, One-Class SVM) — 거래 이상 감지</li>
     <li>시계열의 정상성(stationarity)과 ARIMA, GARCH</li>
+    <li><b>Box-Jenkins 분석 흐름</b> — 식별 → 추정 → 진단 → 예측과 <code>auto_arima</code></li>
     <li>DNN·CNN·RNN·LSTM의 구조와 역전파</li>
+    <li><b>옵티마이저 변천사</b> — SGD → Momentum → RMSProp → <b>Adam</b> → AdamW → Lion</li>
     <li>금융 시계열에 딥러닝을 쓸 때의 함정과 한계</li>
   </ul></div>
 </header>
@@ -224,18 +226,122 @@ print(f"ADF stat={stat:.3f}, p={pvalue:.4f}")
 # p &lt; 0.05 이면 정상(단위근 없음) 가정 가능
 </code></pre></figure>
 
-<h3 id="s36-2-2">ARIMA(p, d, q)</h3>
+<h3 id="s36-2-2">ARIMA(p, d, q) — 식·직관·식별</h3>
 
 <p>ARIMA는 세 요소의 조합입니다.</p>
 <ul>
-<li><b>AR(p)</b>: 자기회귀. 현재값 = 과거 p개 값의 선형 결합 + 잡음.</li>
-<li><b>I(d)</b>: 차분(differencing). 비정상 시계열을 d번 차분해서 정상으로.</li>
-<li><b>MA(q)</b>: 이동평균. 현재값 = 과거 q개 잔차의 선형 결합.</li>
+<li><b>AR(p)</b>: 자기회귀. 현재값 = 과거 p개 값의 선형 결합 + 잡음. <code>yₜ = φ₁yₜ₋₁ + … + φₚyₜ₋ₚ + εₜ</code></li>
+<li><b>I(d)</b>: 차분(differencing). 비정상 시계열을 d번 차분해서 정상으로. 가격 → 1차 차분 = 수익률(대체로 정상).</li>
+<li><b>MA(q)</b>: 이동평균. 현재값 = 과거 q개 <b>잔차</b>의 선형 결합. <code>yₜ = εₜ + θ₁εₜ₋₁ + … + θ_qεₜ₋q</code></li>
 </ul>
+<p>ACF(자기상관함수)와 PACF(편자기상관함수)를 보고 p, q를 식별합니다. 전통적 식별표:</p>
 
-<p>ACF(자기상관함수)와 PACF(편자기상관함수)를 보고 p, q를 추정합니다. ARIMA(1,1,1) 정도가 금융에서 흔히 쓰이는 기본입니다.</p>
+<div class="tbl"><table>
+<thead><tr><th>모형</th><th>ACF</th><th>PACF</th></tr></thead>
+<tbody>
+<tr><td>AR(p)</td><td>점진적으로 감쇠(tail off)</td><td>시차 p에서 끊김(cut off)</td></tr>
+<tr><td>MA(q)</td><td>시차 q에서 끊김(cut off)</td><td>점진적으로 감쇠(tail off)</td></tr>
+<tr><td>ARMA(p, q)</td><td>감쇠</td><td>감쇠</td></tr>
+</tbody></table></div>
 
-<h3 id="s36-2-3">GARCH — 변동성 모델링</h3>
+<h3 id="s36-2-3">Box-Jenkins 분석 흐름 — ARIMA를 실제로 돌리는 순서</h3>
+
+<p>ARIMA 분석의 표준 절차는 1976년 Box와 Jenkins가 정립한 "식별 → 추정 → 진단 → 예측"의 4단계입니다. 금융 실무에서도 거의 같은 흐름을 따릅니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 240" width="760" role="img" aria-label="Box-Jenkins 4단계 분석 흐름">
+  <text x="380" y="22" text-anchor="middle" class="bold">Box-Jenkins 방법론 — ARIMA 실무 분석 흐름</text>
+
+  <rect class="hl" x="20" y="50" width="160" height="120" rx="10"/>
+  <text x="100" y="75" text-anchor="middle" class="bold">① 식별 (Identify)</text>
+  <text x="100" y="98" text-anchor="middle" class="small">ADF로 정상성 체크</text>
+  <text x="100" y="115" text-anchor="middle" class="small">→ 비정상이면 차분(d)</text>
+  <text x="100" y="135" text-anchor="middle" class="small">ACF·PACF 플롯으로</text>
+  <text x="100" y="152" text-anchor="middle" class="small acc">p, q 후보 선정</text>
+
+  <path class="arrow" d="M180 110 H 210"/>
+
+  <rect class="hl2" x="210" y="50" width="160" height="120" rx="10"/>
+  <text x="290" y="75" text-anchor="middle" class="bold">② 추정 (Estimate)</text>
+  <text x="290" y="98" text-anchor="middle" class="small">MLE로 φ·θ 추정</text>
+  <text x="290" y="115" text-anchor="middle" class="small">여러 (p,d,q) 후보</text>
+  <text x="290" y="135" text-anchor="middle" class="small">AIC·BIC로 비교</text>
+  <text x="290" y="152" text-anchor="middle" class="small acc">낮은 쪽 선택</text>
+
+  <path class="arrow" d="M370 110 H 400"/>
+
+  <rect class="hl" x="400" y="50" width="160" height="120" rx="10"/>
+  <text x="480" y="75" text-anchor="middle" class="bold">③ 진단 (Diagnose)</text>
+  <text x="480" y="98" text-anchor="middle" class="small">잔차의 자기상관</text>
+  <text x="480" y="115" text-anchor="middle" class="small">(Ljung-Box 검정)</text>
+  <text x="480" y="135" text-anchor="middle" class="small">잔차 정규성·등분산</text>
+  <text x="480" y="152" text-anchor="middle" class="small acc">실패하면 ①로 복귀</text>
+
+  <path class="arrow" d="M560 110 H 590"/>
+
+  <rect class="box" x="590" y="50" width="160" height="120" rx="10"/>
+  <text x="670" y="75" text-anchor="middle" class="bold">④ 예측 (Forecast)</text>
+  <text x="670" y="98" text-anchor="middle" class="small">h-step-ahead 예측</text>
+  <text x="670" y="115" text-anchor="middle" class="small">+ 신뢰구간</text>
+  <text x="670" y="135" text-anchor="middle" class="small">Walk-forward로</text>
+  <text x="670" y="152" text-anchor="middle" class="small acc">out-of-sample 평가</text>
+
+  <!-- 복귀 루프 -->
+  <path class="arrow" d="M480 170 C 480 210, 100 210, 100 170" stroke-dasharray="3 3"/>
+  <text x="290" y="222" text-anchor="middle" class="small">진단 실패 시 모델 재식별</text>
+</svg>
+<figcaption>그림 36-3 Box-Jenkins 4단계. 실무에선 ①~③을 자동화(<code>auto_arima</code>)하고 ④만 사람이 검증·해석.</figcaption>
+</figure>
+
+<figure class="code"><figcaption>ARIMA 분석 전 과정 — pmdarima의 <code>auto_arima</code> + 진단 + 예측</figcaption>
+<pre><code class="language-python">import pmdarima as pm
+import statsmodels.api as sm
+import numpy as np, pandas as pd
+
+# 0) 데이터: 일일 로그수익률 (가격은 비정상, 로그수익률은 대체로 정상)
+log_ret = np.log(price).diff().dropna()
+train, test = log_ret[:-252], log_ret[-252:]           # 최근 1년을 테스트셋
+
+# 1)~2) 식별·추정 — AIC 최소화로 (p, d, q) 자동 탐색
+model = pm.auto_arima(
+    train,
+    start_p=0, max_p=5, start_q=0, max_q=5,
+    d=None,                    # ADF 자동 수행 → d 결정
+    seasonal=False,            # 금융 일별 데이터는 비계절
+    information_criterion="aic",
+    stepwise=True, suppress_warnings=True, trace=False,
+)
+print(f"선택된 모델: {model.order}")                    # 예: (2, 0, 1)
+
+# 3) 진단 — 잔차 자기상관이 사라졌는지 (Ljung-Box, p > 0.05이면 OK)
+resid = model.resid()
+lb = sm.stats.acorr_ljungbox(resid, lags=[10, 20], return_df=True)
+print(lb)                                               # 모든 p > 0.05 기대
+
+# 4) Walk-forward 예측 — 1 step씩 굴리면서 OOS 성능
+preds, actuals = [], []
+m = model
+for x in test:
+    pred = m.predict(n_periods=1)[0]
+    preds.append(pred); actuals.append(x)
+    m.update(x)                                          # 새 관측값 반영
+rmse = np.sqrt(np.mean((np.array(preds) - np.array(actuals)) ** 2))
+print(f"Walk-forward RMSE: {rmse:.5f}")
+</code></pre></figure>
+
+<div class="box tip"><p class="box-title" data-tag="실무 포인트">ARIMA 분석의 함정 체크리스트</p>
+<ul>
+<li><b>가격 대신 로그 수익률</b>: 가격은 거의 항상 비정상. 1차 차분하거나 로그 수익률을 쓴다.</li>
+<li><b>AIC vs BIC</b>: 금융에선 샘플이 적어 BIC가 더 보수적(간단한 모델 선호). 둘 다 비교.</li>
+<li><b>Ljung-Box가 실패</b>: 잔차에 자기상관이 남음 → p·q 늘리거나, 변동성 구조(GARCH) 추가.</li>
+<li><b>잔차 등분산 가정 실패</b>: 금융은 거의 항상 실패. ARIMA-GARCH 결합이 표준.</li>
+<li><b>In-sample fit에 속지 마라</b>: 반드시 walk-forward로 OOS 평가. 샤프 "3" 대부분이 여기서 깨짐.</li>
+<li><b>SARIMA·SARIMAX</b>: 계절성이 있으면 SARIMA, 외부 변수(exog)가 있으면 SARIMAX. 금융 일봉엔 보통 계절성 없고 분봉엔 있음(장 시작·마감).</li>
+<li><b>예측력 한계</b>: 평균 예측은 "지난 수익률 + 상수"를 거의 못 이긴다(Random Walk 벤치마크). 그래서 ARIMA는 <b>평균보다 변동성(GARCH)</b>에 가치가 있다.</li>
+</ul>
+</div>
+
+<h3 id="s36-2-4">GARCH — 변동성 모델링</h3>
 
 <p>금융 수익률의 특징 두 가지:</p>
 <ol>
@@ -265,7 +371,7 @@ sigma_tomorrow = forecast.variance.iloc[-1, 0] ** 0.5
 <p>포트폴리오 VaR(Value at Risk) 계산, 옵션 가격의 내재변동성 보정, 리스크 패리티 전략의 비중 조정 등에서 GARCH 계열이 광범위하게 쓰입니다. 변동성 자체가 상품인 VIX·KOSPI200 변동성지수의 통계적 모델 뒷단도 결국 GARCH 패밀리입니다. OMS에서도 "일중 변동성이 급격히 올라간 종목"에 대한 리스크 알림을 띄울 때 EWMA나 GARCH 기반 지표를 흔히 봅니다.</p>
 </div>
 
-<h3 id="s36-2-4">DNN — 신경망의 기본 구조</h3>
+<h3 id="s36-2-5">DNN — 신경망의 기본 구조</h3>
 
 <p>심층 신경망(DNN, Deep Neural Network)은 선형 변환과 비선형 활성화 함수를 여러 층 쌓은 함수입니다.</p>
 
@@ -300,7 +406,7 @@ sigma_tomorrow = forecast.variance.iloc[-1, 0] ** 0.5
     <line x1="514" y1="180" x2="626" y2="130"/>
   </g>
 </svg>
-<figcaption>그림 36-3 다층 신경망의 뉴런과 가중치 연결. 각 간선은 가중치 wᵢⱼ, 각 노드는 활성화함수 적용.</figcaption>
+<figcaption>그림 36-4 다층 신경망의 뉴런과 가중치 연결. 각 간선은 가중치 wᵢⱼ, 각 노드는 활성화함수 적용.</figcaption>
 </figure>
 
 <p>각 노드는 <code>z = Σwᵢxᵢ + b</code>를 계산하고 활성화 함수 σ를 적용: <code>a = σ(z)</code>. 활성화 함수 종류:</p>
@@ -314,7 +420,137 @@ sigma_tomorrow = forecast.variance.iloc[-1, 0] ** 0.5
 
 <p><b>역전파(Backpropagation)</b>: 손실함수의 기울기를 출력에서 입력 방향으로 연쇄법칙으로 계산해 모든 가중치를 업데이트. 모든 딥러닝의 뼈대입니다.</p>
 
-<h3 id="s36-2-5">CNN과 RNN/LSTM</h3>
+<h3 id="s36-2-6">학습은 어떻게 되는가 — Optimizer와 Adam</h3>
+
+<p>역전파로 기울기 <code>g = ∂L/∂w</code>를 얻으면, 이제 그 방향으로 가중치 <code>w</code>를 얼마나·어떻게 움직일지 결정해야 합니다. 그걸 담당하는 알고리즘이 <b>옵티마이저(Optimizer)</b>입니다. 옵티마이저의 선택은 "학습이 되는가 안 되는가"를 가르는 일이 자주 있습니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 260" width="760" role="img" aria-label="옵티마이저 변천사: SGD-Momentum-RMSProp-Adam-AdamW">
+  <text x="380" y="22" text-anchor="middle" class="bold">옵티마이저 변천사 — SGD에서 Adam, 그 이후</text>
+
+  <!-- SGD -->
+  <rect class="hl" x="20" y="55" width="130" height="150" rx="8"/>
+  <text x="85" y="78" text-anchor="middle" class="bold">① SGD (1951)</text>
+  <text x="85" y="100" text-anchor="middle" class="small">w ← w − η·g</text>
+  <text x="85" y="125" text-anchor="middle" class="small">가장 단순.</text>
+  <text x="85" y="142" text-anchor="middle" class="small">lr 민감.</text>
+  <text x="85" y="165" text-anchor="middle" class="small acc">일반화 ★★★</text>
+  <text x="85" y="182" text-anchor="middle" class="small">CNN·vision 선호</text>
+
+  <path class="arrow" d="M150 130 H 175"/>
+
+  <!-- Momentum -->
+  <rect class="hl" x="175" y="55" width="130" height="150" rx="8"/>
+  <text x="240" y="78" text-anchor="middle" class="bold">② +Momentum (1986)</text>
+  <text x="240" y="100" text-anchor="middle" class="small">v ← β·v + g</text>
+  <text x="240" y="117" text-anchor="middle" class="small">w ← w − η·v</text>
+  <text x="240" y="140" text-anchor="middle" class="small">"관성" 추가</text>
+  <text x="240" y="162" text-anchor="middle" class="small acc">지역 최소 탈출</text>
+  <text x="240" y="182" text-anchor="middle" class="small">진동 완화</text>
+
+  <path class="arrow" d="M305 130 H 330"/>
+
+  <!-- RMSProp -->
+  <rect class="hl2" x="330" y="55" width="130" height="150" rx="8"/>
+  <text x="395" y="78" text-anchor="middle" class="bold">③ RMSProp (2012)</text>
+  <text x="395" y="100" text-anchor="middle" class="small">s ← β·s + (1−β)·g²</text>
+  <text x="395" y="117" text-anchor="middle" class="small">w ← w − η·g/√s</text>
+  <text x="395" y="140" text-anchor="middle" class="small">파라미터별</text>
+  <text x="395" y="157" text-anchor="middle" class="small">적응 학습률</text>
+  <text x="395" y="182" text-anchor="middle" class="small acc">RNN에 유리</text>
+
+  <path class="arrow" d="M460 130 H 485"/>
+
+  <!-- Adam -->
+  <rect class="box" x="485" y="55" width="140" height="150" rx="8" fill="#fff8e8"/>
+  <text x="555" y="78" text-anchor="middle" class="bold">④ Adam (2014)</text>
+  <text x="555" y="100" text-anchor="middle" class="small">Momentum + RMSProp</text>
+  <text x="555" y="122" text-anchor="middle" class="small">m ← β₁·m + (1−β₁)·g</text>
+  <text x="555" y="138" text-anchor="middle" class="small">v ← β₂·v + (1−β₂)·g²</text>
+  <text x="555" y="155" text-anchor="middle" class="small">w ← w − η·m̂/√v̂</text>
+  <text x="555" y="182" text-anchor="middle" class="small acc bold">사실상 기본</text>
+
+  <path class="arrow" d="M625 130 H 650"/>
+
+  <!-- AdamW / Lion -->
+  <rect class="hl2" x="650" y="55" width="100" height="150" rx="8"/>
+  <text x="700" y="78" text-anchor="middle" class="bold">⑤ AdamW</text>
+  <text x="700" y="94" text-anchor="middle" class="small">(2019)</text>
+  <text x="700" y="115" text-anchor="middle" class="small">weight decay</text>
+  <text x="700" y="130" text-anchor="middle" class="small">분리</text>
+  <text x="700" y="155" text-anchor="middle" class="small acc">Transformer</text>
+  <text x="700" y="170" text-anchor="middle" class="small acc">LLM 표준</text>
+  <text x="700" y="193" text-anchor="middle" class="small">+ Lion (2023)</text>
+
+  <text x="380" y="235" text-anchor="middle" class="small">핵심 흐름: "방향(Momentum)" + "스텝 크기(RMSProp)"의 결합 = Adam</text>
+  <text x="380" y="253" text-anchor="middle" class="small acc">GPT·Claude·Llama의 사전학습은 전부 AdamW. 실무에선 "모르면 AdamW"가 안전한 디폴트.</text>
+</svg>
+<figcaption>그림 36-5 옵티마이저 계보. Adam은 Momentum(방향 관성)과 RMSProp(파라미터별 적응 lr)을 결합한 "하이브리드"다.</figcaption>
+</figure>
+
+<h4>Adam의 수식과 세 단계</h4>
+
+<p>Adam은 세 가지 상태(기울기의 1차·2차 모멘트, 그리고 바이어스 보정)를 유지합니다. 직관적으로는 "최근 기울기의 평균 방향(m)으로 가되, 그 파라미터가 최근 얼마나 흔들렸는지(v)로 스텝을 나눈다".</p>
+
+<p style="text-align:center; font-family: var(--f-mono); font-size: .95em;">
+mₜ = β₁·mₜ₋₁ + (1−β₁)·gₜ &nbsp;&nbsp;&nbsp;&nbsp; vₜ = β₂·vₜ₋₁ + (1−β₂)·gₜ²<br>
+m̂ₜ = mₜ/(1−β₁ᵗ) &nbsp;&nbsp;&nbsp;&nbsp; v̂ₜ = vₜ/(1−β₂ᵗ) &nbsp;&nbsp;&nbsp;&nbsp;(초기 바이어스 보정)<br>
+wₜ₊₁ = wₜ − η · m̂ₜ / (√v̂ₜ + ε)
+</p>
+
+<ul>
+<li><b>β₁ = 0.9</b> (방향의 지수평균), <b>β₂ = 0.999</b> (크기의 지수평균), <b>ε = 1e-8</b>, <b>η = 1e-3</b>이 거의 모든 논문의 디폴트.</li>
+<li>희소한 기울기(자연어·금융 같은 "대부분 작고 가끔 큰" 신호)에 특히 강함.</li>
+<li>초반 몇 스텝은 m, v가 0 근처라 편향됨 → 바이어스 보정 <code>m̂, v̂</code>으로 복원.</li>
+</ul>
+
+<figure class="code"><figcaption>PyTorch로 보는 Adam/AdamW — 한 줄만 바꾸면 끝</figcaption>
+<pre><code class="language-python">import torch, torch.nn as nn
+
+model = MyNet()
+# 가장 흔히 쓰는 두 줄
+optim = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
+sched = torch.optim.lr_scheduler.CosineAnnealingLR(optim, T_max=epochs)
+
+for x, y in loader:
+    optim.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)   # 발산 방지
+    optim.step()
+    sched.step()
+</code></pre></figure>
+
+<h4>AdamW·Lion·Shampoo — 2019년 이후의 진화</h4>
+
+<ul>
+<li><b>AdamW (2019)</b>: 기존 Adam의 L2 정규화가 적응 lr과 섞여 효과가 흐려지는 문제를 분리. <b>Transformer·LLM 사전학습의 사실상 표준</b>. GPT-3·Llama·Claude 전부 AdamW.</li>
+<li><b>Lion (2023)</b>: Google이 심볼릭 탐색으로 발견. v를 저장하지 않아 메모리 절반. 큰 배치·대규모 학습에서 AdamW와 비등하거나 유리.</li>
+<li><b>Shampoo·Sophia·SOAP (2024~)</b>: 2차 정보(곡률)를 활용해 수렴 가속. 연구 중이지만 LLM 사전학습 비용 절감 가능성.</li>
+</ul>
+
+<div class="tbl"><table>
+<thead><tr><th>옵티마이저</th><th>장점</th><th>단점</th><th>추천 상황</th></tr></thead>
+<tbody>
+<tr><td>SGD + Momentum</td><td>일반화 성능·메모리 ★★★</td><td>lr/스케줄 튜닝 필요</td><td>CNN 이미지, 긴 학습·튜닝 시간 가능</td></tr>
+<tr><td><b>Adam</b></td><td>기본 설정으로도 작동, 희소 기울기 강함</td><td>일반화가 SGD보다 살짝 떨어질 때</td><td>"일단 돌리고 싶다"의 디폴트</td></tr>
+<tr><td><b>AdamW</b></td><td>Adam + weight decay 효과 복원</td><td>Adam 대비 대동소이</td><td>Transformer·LLM·대부분의 현대 모델</td></tr>
+<tr><td>RMSProp</td><td>RNN·강화학습에 유리</td><td>Adam에 거의 흡수됨</td><td>RL(A3C 등), 일부 RNN</td></tr>
+<tr><td>Lion</td><td>메모리 절반</td><td>하이퍼파라미터 재튜닝 필요</td><td>대규모 사전학습, GPU 메모리 빡빡</td></tr>
+</tbody></table></div>
+
+<div class="box tip"><p class="box-title" data-tag="실무 기본 세팅">모르면 이거부터 — "안전한 디폴트"</p>
+<ul>
+<li>옵티마이저: <code>AdamW</code> &nbsp; · &nbsp; 학습률: <code>1e-3</code> (CNN/작은 모델), <code>1e-4 ~ 3e-4</code> (Transformer)</li>
+<li>스케줄러: Cosine Annealing + Warmup (처음 수백~수천 스텝 lr 점진 상승)</li>
+<li>Gradient Clipping: <code>max_norm = 1.0</code> — 금융·RNN처럼 기울기 폭발 가능성 있는 경우 필수</li>
+<li>Weight decay: <code>1e-2</code>(AdamW) · 과적합 체감되면 올려 본다</li>
+<li>Batch size: GPU 메모리 허용 내 큰 쪽 · 대신 lr도 linear scaling rule로 비례 조정</li>
+</ul>
+<p>이 "디폴트"로 먼저 돌려 보고, 안 되면 튜닝하는 순서가 가장 빠릅니다. SGD로 바꿔야 할 특수한 이유(이미지 분류 최고 성능 추구 등)가 없다면 AdamW가 "선택의 역설"을 가장 많이 줄여 줍니다.</p>
+</div>
+
+<h3 id="s36-2-7">CNN과 RNN/LSTM</h3>
 
 <p><b>CNN (Convolutional Neural Network)</b>: 이미지 같은 공간 데이터에 특화. 작은 필터(커널)를 데이터에 슬라이딩시켜 특징을 추출. "같은 패턴은 위치에 상관없이 인식"하는 translation invariance가 핵심.</p>
 
@@ -345,7 +581,7 @@ sigma_tomorrow = forecast.variance.iloc[-1, 0] ** 0.5
   <text x="40" y="80" text-anchor="end" class="small">hₜ₋₁</text>
   <path class="arrow" d="M50 80 H 150"/>
 </svg>
-<figcaption>그림 36-4 LSTM 셀의 세 게이트. 긴 시계열에서 중요한 정보를 "기억"하도록 학습.</figcaption>
+<figcaption>그림 36-6 LSTM 셀의 세 게이트. 긴 시계열에서 중요한 정보를 "기억"하도록 학습.</figcaption>
 </figure>
 
 <figure class="code"><figcaption>LSTM으로 수익률 예측 — PyTorch 스케치</figcaption>
@@ -367,7 +603,7 @@ model = ReturnLSTM()
 # 학습 루프는 생략 — Adam 옵티마이저와 MSELoss 사용
 </code></pre></figure>
 
-<h3 id="s36-2-6">딥러닝을 금융에 쓸 때의 함정</h3>
+<h3 id="s36-2-8">딥러닝을 금융에 쓸 때의 함정</h3>
 
 <div class="box warn"><p class="box-title" data-tag="주의">딥러닝 ≠ 만능 — 금융 데이터의 세 가지 벽</p>
 <ul>
@@ -391,6 +627,10 @@ model = ReturnLSTM()
 <li>이상탐지에는 Isolation Forest가 OMS 이상거래 1차 선별에 유용.</li>
 <li>시계열은 정상성 가정 중요. 가격은 비정상, 로그 수익률은 대체로 정상.</li>
 <li>ARIMA는 평균, GARCH는 변동성. 리스크 관리의 50년 기본.</li>
+<li><b>Box-Jenkins 4단계</b>(식별→추정→진단→예측). 실무는 <code>auto_arima</code>로 ①~③ 자동화, 사람은 ④만 검증. Ljung-Box로 잔차 자기상관 확인.</li>
+<li>옵티마이저 계보: SGD → +Momentum(관성) → +RMSProp(파라미터별 적응 lr) → <b>Adam = 둘 결합</b> → <b>AdamW</b>(weight decay 분리, Transformer 표준) → Lion(2023).</li>
+<li>Adam 수식: 1차 모멘트 m(방향), 2차 모멘트 v(크기), 바이어스 보정 후 <code>w ← w − η·m̂/√v̂</code>. 디폴트 β₁=0.9, β₂=0.999, η=1e-3.</li>
+<li>"모르면 AdamW + Cosine + GradClip 1.0"가 가장 안전한 디폴트. SGD는 CNN 최고 성능 짜낼 때나 선택.</li>
 <li>DNN·CNN·RNN·LSTM은 비정형 데이터에 강하지만 금융 수치 데이터에서는 종종 XGBoost에 진다.</li>
 <li>딥러닝을 금융에 쓸 때 신호/노이즈·샘플 수·레짐 변화 세 벽을 늘 기억.</li>
 </ul>
@@ -402,6 +642,9 @@ model = ReturnLSTM()
 <details><summary>Q3. ARIMA가 왜 금융 시계열에서 생각보다 안 통하나요?</summary><p>ARIMA는 (1) 선형 가정, (2) 분산이 시간 불변 가정, (3) 잔차가 iid 정규 가정에 기반합니다. 금융 수익률은 (1) 비선형성 있음(레버리지 효과), (2) 변동성 군집 — GARCH가 필요한 이유, (3) 두터운 꼬리로 정규 아님. 그래서 평균 예측에는 미약하고 "지난 수익률 + 상수"가 벤치마크 노이즈를 거의 못 이깁니다. 반면 변동성 모델링(GARCH 계열)은 꽤 유용합니다.</p></details>
 <details><summary>Q4. RNN의 기울기 소실 문제가 뭐고 LSTM이 어떻게 해결하나요?</summary><p>RNN은 역전파가 시간을 거꾸로 거슬러 가면서 가중치 곱이 누적됩니다. 가중치가 1 미만이면 반복 곱해져 기울기가 0에 가까워져(소실), 1 초과면 발산합니다. LSTM은 셀 상태(cell state)에 "더하기" 경로를 두고(gate가 1에 가까우면 그냥 통과) 역전파에서도 기울기가 거의 유지되게 만듭니다. 그래서 수백 스텝 전의 정보도 학습할 수 있습니다. Transformer는 이 문제를 "순차 구조 없애기 + Self-Attention"으로 더 근본적으로 해결(38장).</p></details>
 <details><summary>Q5. 금융 시계열에 딥러닝이 잘 안 통하는 이유?</summary><p>세 가지입니다. (1) 신호 대비 노이즈가 매우 작아 과적합이 쉽다. (2) 샘플 수가 작다(일봉 20년 ≈ 5천 영업일). 자기상관 때문에 유효 샘플은 더 적음. (3) 비정상성 — 데이터 생성 분포가 시간에 따라 바뀐다. 2010년 패턴이 2024년에 안 통함. 그래서 XGBoost 같은 트리 앙상블이 자주 더 좋고, 딥러닝을 쓸 때도 lag·이동평균 같은 수제 피처가 raw 가격보다 효과적입니다.</p></details>
+<details><summary>Q6. ARIMA 분석을 어떤 순서로 돌리나요?</summary><p>Box-Jenkins 4단계입니다. (1) <b>식별</b>: ADF로 정상성 체크 → 비정상이면 차분(d), ACF/PACF 플롯으로 p·q 후보 선정. (2) <b>추정</b>: MLE로 계수를 구하고 여러 (p,d,q)의 AIC/BIC를 비교. (3) <b>진단</b>: Ljung-Box로 잔차 자기상관이 사라졌는지, 잔차의 정규성·등분산 확인. 실패하면 ①로 복귀. (4) <b>예측</b>: h-step-ahead 예측 + 신뢰구간, 반드시 walk-forward로 out-of-sample 평가. 실무에선 <code>pmdarima.auto_arima</code>가 ①~③을 자동화해 주고 사람은 ④만 해석합니다. 금융에선 ARIMA만으로는 변동성 구조를 못 잡아 Ljung-Box가 자주 깨지고, ARIMA-GARCH 결합이 기본입니다.</p></details>
+<details><summary>Q7. Adam 옵티마이저를 설명하고 왜 지금 사실상 표준인지 말해 주세요.</summary><p>Adam(Adaptive Moment Estimation, 2014)은 두 가지 아이디어의 결합입니다. (1) <b>Momentum</b> — 기울기의 1차 모멘트 <code>m = β₁·m + (1−β₁)·g</code>로 "방향 관성"을 줍니다. (2) <b>RMSProp</b> — 기울기 제곱의 2차 모멘트 <code>v = β₂·v + (1−β₂)·g²</code>로 파라미터마다 스텝 크기를 적응적으로 조정합니다. 초기 편향을 보정한 <code>m̂, v̂</code>로 <code>w ← w − η·m̂/(√v̂ + ε)</code>. 기본값(β₁=0.9, β₂=0.999, η=1e-3)이 광범위한 문제에 그냥 작동한다는 게 결정적 장점입니다. 희소 기울기(자연어·금융처럼 신호가 띄엄띄엄 큰 데이터)에 특히 강하고, 조기 수렴이 빠릅니다. 2019년 <b>AdamW</b>가 weight decay를 적응 lr과 분리해 정규화 효과를 복원하면서 Transformer·LLM 사전학습의 사실상 표준이 됐습니다 — GPT·Claude·Llama가 모두 AdamW. 단점은 SGD+Momentum 대비 최종 일반화가 약간 떨어질 수 있다는 점이라, CNN 이미지 분류에서 최고 성능을 짜낼 때는 여전히 SGD를 고르는 경우가 있습니다.</p></details>
+<details><summary>Q8. 학습이 발산할 때(loss가 NaN이 될 때) 어떻게 디버깅하나요?</summary><p>체크 순서. (1) <b>학습률을 10× 낮춰 본다</b> — 90%의 발산이 lr 과다. (2) <b>Gradient Clipping</b>(<code>max_norm=1.0</code>) 추가 — RNN·Transformer·금융 데이터에서 폭발 방지. (3) 데이터에 <b>NaN·Inf 체크</b>(금융 데이터는 거래정지·분할·배당 구멍이 흔함). (4) <b>Batch Norm</b>이 있으면 배치 크기가 너무 작은지(1~2) 확인. (5) <b>Warmup 스케줄러</b>(Cosine + 수백 스텝 warmup)로 초반 lr을 점진 상승. (6) 마지막으로 <b>옵티마이저를 AdamW</b>로, <b>초기화를 Xavier/He</b>로 되돌려 봅니다. 대부분 (1)+(2)로 해결됩니다.</p></details>
 </div>
 
 </main>

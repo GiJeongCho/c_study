@@ -45,7 +45,9 @@ var COURSE = [
     { id: "ch38", n: "38", t: "Transformer·LLM과 금융/OMS 활용", s: [["38-1", "어텐션·Transformer·LLM 기초"], ["38-2", "RAG·프롬프트·퀀트/OMS 실무 활용"]] },
     { id: "ch39", n: "39", t: "이미지 AI 변천사: CNN·YOLO·ViT·멀티모달", s: [["39-1", "CNN 기초와 역사의 이정표"], ["39-2", "Object Detection·Segmentation과 YOLO 변천사"], ["39-3", "ViT·CLIP·Diffusion·멀티모달 LLM과 금융/OMS 활용"]] },
     { id: "ch40", n: "40", t: "음성 AI 변천사: ASR·TTS·실시간 음성 LLM", s: [["40-1", "음성 신호와 전통 ASR·CTC·RNN-T"], ["40-2", "Wav2Vec·Whisper·TTS와 음성 LLM(GPT-4o Realtime)"], ["40-3", "금융/OMS 활용: 콜녹취·회의록·실적콜·성문인증"]] },
-    { id: "ch41", n: "41", t: "멀티모달 모델과 빌리언별 성능 비교", s: [["41-1", "멀티모달이란: 아키텍처 패턴과 모델 변천"], ["41-2", "빌리언별 모델 성능 비교표 (MMLU·HumanEval·GSM8K·MMMU·Arena ELO)"], ["41-3", "금융/OMS 멀티모달 활용과 모델 선택 가이드"]] }
+    { id: "ch41", n: "41", t: "멀티모달 모델과 빌리언별 성능 비교", s: [["41-1", "멀티모달이란: 아키텍처 패턴과 모델 변천"], ["41-2", "빌리언별 모델 성능 비교표 (MMLU·HumanEval·GSM8K·MMMU·Arena ELO)"], ["41-3", "금융/OMS 멀티모달 활용과 모델 선택 가이드"]] },
+    { id: "ch42", n: "42", t: "강화학습: MDP·DQN·PPO·RLHF와 금융 RL", s: [["42-1", "MDP·탐색/활용·알고리즘 변천사"], ["42-2", "Deep RL(DQN·PPO·SAC)·RLHF·금융 RL"], ["42-3", "OMS 운영의 RL과 그 한계"]] },
+    { id: "ch43", n: "43", t: "실무 종합: 고장 예측과 AI 기술별 금융/OMS 지도", s: [["43-1", "고장 예측(Predictive Maintenance) — 전통·통계·ML·DL"], ["43-2", "ML·LLM·RL·TTS/STT가 금융 실무 어디에 쓰이는가"], ["43-3", "하나증권 OMS 운영 AI 전체 지도"]] }
   ]},
   { part: "부록", chapters: [
     { id: "appendix", n: "부록", t: "부록", s: [["A", "아스키 코드표"], ["B", "선택 정렬 알고리즘"], ["C", "여기서 잠깐 모음"], ["D", "금융 IT 실무 체크리스트"]] }

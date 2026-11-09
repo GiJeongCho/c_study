@@ -94,20 +94,22 @@ http://<PC의-IP>:8000/
 | 32 | 캡스톤: 미니 코어뱅킹 | 원장·거래·전문·일마감 배치 |
 | 33 | CS 면접 총정리 | 메모리·OS·네트워크·DB·자료구조 |
 
-### PART 3 · 머신러닝 & LLM 트랙 (ch34 ~ ch41)
+### PART 3 · 머신러닝 & LLM 트랙 (ch34 ~ ch43)
 
-**빅데이터분석기사 3·4과목 + LLM/Transformer + 비전(CNN·YOLO) + 음성(Whisper·GPT-4o Realtime) + 멀티모달 통합 비교**. 리서치팀 모델을 운영팀이 **"믿어도 되는지 검토할 수 있게"** 하고, LLM/비전/음성 AI를 OMS 로그·장애·대시보드·녹취 분석에 직접 활용하는 데 초점.
+**빅데이터분석기사 3·4과목 + LLM/Transformer + 비전(CNN·YOLO) + 음성(Whisper·GPT-4o) + 멀티모달 비교 + 강화학습 + 고장예측·AI 종합 지도**. 리서치팀 모델을 운영팀이 **"믿어도 되는지 검토할 수 있게"** 하고, LLM/비전/음성/RL을 OMS 로그·장애·대시보드·녹취 분석에 직접 활용하는 데 초점.
 
 | # | 제목 | 퀀트/OMS 활용 포인트 |
 |---|------|---------------------|
 | 34 | 데이터 전처리와 분석 모형 설계 | **데이터 누수·생존 편향** 방지, 시계열 교차검증 — 백테스트 1급 사고 예방 |
 | 35 | 지도학습 (회귀·분류·앙상블) | CAPM/팩터모델 = 선형회귀, **XGBoost·LightGBM**이 알파팩터 조합의 왕 |
-| 36 | 비지도학습·시계열·딥러닝 | PCA로 **숨겨진 시장 요인** 추출, GARCH로 변동성, LSTM의 한계 |
+| 36 | 비지도학습·시계열·딥러닝 | PCA로 **숨겨진 시장 요인** 추출, **ARIMA Box-Jenkins 4단계**·GARCH로 변동성, **옵티마이저 계보(SGD→Adam→AdamW→Lion)**, LSTM의 한계 |
 | 37 | 모형 평가와 결과 해석 | 불균형(사기탐지) 지표 선택, **SHAP으로 "알파 소스" 분해**, 백테스트 지표 |
 | 38 | Transformer·LLM과 금융/OMS | Self-Attention, **LLM 학습 3단계(사전학습·SFT·RLHF)**, Context Window·학습 컷오프·세션 무상태, **지식 그래프 vs 벡터 RAG · GraphRAG**, PROMPT 7원칙과 기억 재주입 패턴, **LLM 에이전트와 하네스(Cursor/Claude Code 구조)·에이전트의 한계**, **LLM으로 로그 요약·장애 보고서 자동화** |
 | 39 | **이미지 AI 변천사: CNN·YOLO·ViT·멀티모달** | **CNN(LeNet→ResNet→EfficientNet) · YOLO v1~v11 · ViT · CLIP · Diffusion · SAM · 멀티모달 LLM(GPT-5V, Claude Vision)**, **eKYC OCR · 공시 PDF · 차트 패턴 · OMS 대시보드 스크린샷을 자연어로 요약** |
 | 40 | **음성 AI 변천사: ASR·TTS·실시간 음성 LLM** | HMM-GMM → **CTC/RNN-T/Attention** → Wav2Vec·HuBERT → **Whisper(large-v3-turbo)** → WaveNet/VITS/VALL-E → **GPT-4o Realtime·Gemini Live(네이티브 omni)**, **실적콜·콜녹취·회의록·성문인증·Deepfake Voice 방어** |
 | 41 | **멀티모달 모델과 빌리언별 성능 비교** | 멀티모달 아키텍처 4패턴(Late/Early/Cross-attn/MoE) · 모델 변천(CLIP→GPT-4o→Claude Opus 4) · **공개 벤치마크 기반 빌리언별 비교표(소형/중형/프런티어, MMLU·HumanEval·GSM8K·MMMU·Arena ELO·가격)** · **금융/OMS 모델 라우팅 가이드** |
+| 42 | **강화학습: MDP·DQN·PPO·RLHF와 금융 RL** | MDP·탐색/활용 · **Q-Learning→DQN→PPO→SAC** · AlphaGo·AlphaZero·MuZero · **RLHF·DPO·GRPO**(DeepSeek R1) · **금융 RL**(포트폴리오·집행·시장조성·Deep Hedging·VaR) · **금융 RL 함정 넷**(비정상성·백테스트·탐색비용·보상설계) · OMS 인프라 RL(오토스케일·큐잉·캐시) |
+| 43 | **실무 종합: 고장 예측과 AI 기술별 금융/OMS 지도** | Maintenance 4단계(반응→예방→**PdM→PxM**) · 통계(EWMA·CUSUM) → **Isolation Forest** → **LSTM-AE** · **RUL 예측** · **금융 IT PdM 유즈케이스**(응답지연·디스크·메모리 리크·배치 실패·GC·거래소 heartbeat) · **ML·LLM·RL·TTS/STT·비전이 금융 어디에 쓰이는지 매트릭스** · **하나증권 OMS 운영 하루의 AI 지도**(장전·장중·장후·야간) · 운영 원칙 10가지 |
 
 ### 부록
 
@@ -157,12 +159,14 @@ http://<PC의-IP>:8000/
 퀀트실 OMS 운영이라도 리서치팀 알파 모델을 **운영 관점에서 검토**할 수 있어야 하고, LLM을 **로그·장애 분석에 직접 활용**할 수 있으면 가치가 큽니다.
 - **[ch34 데이터 전처리와 모형 설계](ch34.html)** — 데이터 누수·생존 편향·시계열 CV. 백테스트가 비현실적으로 좋을 때 가장 먼저 의심할 포인트들.
 - **[ch35 지도학습](ch35.html)** — XGBoost/LightGBM이 왜 알파팩터 조합에 쓰이는가, 신용평가 로지스틱 회귀의 50년 전통.
-- **[ch36 비지도·시계열·딥러닝](ch36.html)** — PCA로 숨겨진 시장 요인 분해, GARCH, 금융에 LSTM 쓸 때의 함정.
+- **[ch36 비지도·시계열·딥러닝](ch36.html)** — PCA로 숨겨진 시장 요인 분해, ARIMA Box-Jenkins 흐름(식별→추정→진단→예측)·auto_arima·Ljung-Box, GARCH, 옵티마이저 변천사(SGD→Momentum→RMSProp→**Adam**→AdamW→Lion), 금융에 LSTM 쓸 때의 함정.
 - **[ch37 모형 평가와 해석](ch37.html)** — 불균형(사기탐지) 지표, SHAP으로 "알파 소스" 분해, 백테스트 샤프 2.5를 믿지 않는 법.
 - **[ch38 Transformer·LLM과 금융/OMS](ch38.html)** — Self-Attention과 Transformer, **LLM 학습 3단계(사전학습·SFT·RLHF)**, LLM의 "기억 못 함" 3대 원인(학습 컷오프·컨텍스트 창·세션 무상태), **지식 그래프 vs 벡터 RAG와 GraphRAG**, 프롬프트 7원칙(PROMPT 7)과 기억 재주입 패턴, **LLM 에이전트와 하네스(Cursor/Claude Code의 ReAct 루프)·에이전트의 한계와 안전 하네스 체크리스트**, **OMS 로그 요약·장애 보고서 초안·매뉴얼 Q&A 봇·장애 1차 조사 에이전트** 등 지금 당장 쓸 수 있는 LLM 패턴.
 - **[ch39 이미지 AI 변천사: CNN·YOLO·ViT·멀티모달](ch39.html)** — CNN의 핵심 아이디어(locality·translation invariance·parameter sharing), 비전 이정표(LeNet→AlexNet→ResNet→EfficientNet), **YOLO v1~v11 10년 변천사**, Vision Transformer·CLIP·Diffusion, SAM·DINOv2·멀티모달 LLM(GPT-5V·Claude Vision), **eKYC OCR·공시 PDF·차트 패턴·OMS 대시보드 스크린샷을 자연어로 요약하는 실무 활용**, Deepfake·적대적 공격·YOLO 라이선스 등 금융권 체크리스트.
 - **[ch40 음성 AI 변천사: ASR·TTS·실시간 음성 LLM](ch40.html)** — 음성 특징(파형→스펙트로그램→MFCC), 전통 HMM-GMM과 그 한계, **End-to-End 삼대장(CTC·RNN-T·Attention)**, Wav2Vec·HuBERT·**Whisper(large-v3-turbo)**, TTS 변천(WaveNet→VITS→ElevenLabs), **파이프라인(ASR→LLM→TTS) vs 네이티브 omni(GPT-4o Realtime 232ms·Gemini Live)**, **실적콜 분석·콜녹취 분류·OMS 야간 음성 알림·성문인증·Deepfake Voice 방어**.
 - **[ch41 멀티모달 모델과 빌리언별 성능 비교](ch41.html)** — 멀티모달 아키텍처 4패턴(Late/Early fusion·Cross-attn·MoE), 2021~2025 모델 변천(CLIP→Flamingo→GPT-4V→Gemini→GPT-4o→Claude Opus 4), **공개 벤치마크(MMLU·HumanEval·GSM8K·MMMU·LMSYS Arena ELO·가격) 기반 소형(≤10B)·중형(10~70B)·프런티어 비교표**, MoE 총/활성 파라미터 설명, **하나증권 OMS 운영 관점 모델 라우팅 가이드(민감데이터·대량분류·고품질분석·장시간 에이전트)**.
+- **[ch42 강화학습: MDP·DQN·PPO·RLHF와 금융 RL](ch42.html)** — MDP의 5요소, 탐색/활용, **Value-based vs Policy-based vs Actor-Critic**, 알고리즘 변천사(Q-Learning→DQN→Rainbow→PPO→SAC→AlphaGo→AlphaZero→MuZero), **RLHF 3단계와 DPO·GRPO**, **금융 RL 유즈케이스**(포트폴리오·집행·시장조성·Deep Hedging·리스크·신용), **금융 RL 네 가지 함정**(비정상성·백테스트·탐색비용·보상설계), **OMS 인프라 RL과 그 한계**(오토스케일·큐잉·캐시, 집행에는 안 씀).
+- **[ch43 실무 종합: 고장 예측과 AI 기술별 금융/OMS 지도](ch43.html)** — **Maintenance 4단계**(반응→예방→**예측(PdM)→처방(PxM)**), 통계(EWMA·CUSUM·SPC) → **Isolation Forest·One-Class SVM·XGBoost** → **LSTM Autoencoder·Transformer Anomaly**, **RUL(Remaining Useful Life) 예측**, **금융 IT PdM 유즈케이스 9종**(응답지연·디스크·메모리 리크·세션 풀·GC·배치 실패·거래소 heartbeat·DB·네트워크), **ML·LLM·RL·TTS/STT·비전이 금융(리서치·트레이딩·리스크·운영·CS) 어디에 쓰이는지 종합 매트릭스**, **하나증권 퀀트실 OMS 운영 하루의 AI 전체 지도**(장전·장중·장후·야간), 운영자 원칙 10가지.
 
 ---
 
@@ -185,7 +189,7 @@ C_study/
 ├── index.html          # 전체 목차, "이어서 보기"
 ├── ch01.html ~ ch19.html   # PART 1 · C 기초
 ├── ch20.html ~ ch33.html   # PART 2 · 금융 IT 베테랑 트랙
-├── ch34.html ~ ch41.html   # PART 3 · 머신러닝 & LLM 트랙 (ch39 비전, ch40 음성, ch41 멀티모달 비교)
+├── ch34.html ~ ch43.html   # PART 3 · 머신러닝 & LLM 트랙 (ch39 비전, ch40 음성, ch41 멀티모달 비교, ch42 RL, ch43 PdM·AI 지도)
 ├── appendix.html       # 부록 (아스키표, 선택정렬, 체크리스트)
 ├── assets/
 │   ├── style.css       # 전체 스타일 (반응형, 다크 모드)
@@ -205,7 +209,7 @@ C_study/
 - **금융 IT 지망·운영 입사자**는 PART 2 (ch20~33) 가 핵심.
 - **하나증권 퀀트실 OMS 운영**은 특히 **ch30 → ch24/27 → ch21/32 → ch25** 순으로 보면
     출근 첫날 로그를 보고 당황하지 않을 수 있는 기본기를 잡게 됩니다.
-- **빅데이터분석기사 자격증·ML 입문**은 PART 3 (ch34~41). ch34→ch35→ch37 순이면 자격증 3·4과목 상당 부분이 커버되고, ch38(LLM)→ch39(비전)→ch40(음성)→ch41(멀티모달 모델 비교)로 최신 AI 트렌드를 한 바퀴 돕니다.
+- **빅데이터분석기사 자격증·ML 입문**은 PART 3 (ch34~43). ch34→ch35→ch37 순이면 자격증 3·4과목 상당 부분이 커버되고, ch38(LLM)→ch39(비전)→ch40(음성)→ch41(멀티모달 모델 비교)→ch42(강화학습)→**ch43(고장 예측 + 하나증권 OMS AI 전체 지도)**로 최신 AI 트렌드와 금융 실무 응용을 한 바퀴 돕니다. **ch43은 PART 3 전체의 마무리·요약 챕터**이므로 다른 PART 3 챕터를 다 본 뒤 마지막에 보면 모든 조각이 하나로 맞춰집니다.
 - **리서치 모델 운영 검토·LLM 활용**을 하고 싶으면 PART 3에 ch22(시큐어 코딩)·ch30(장애 대응)을 조합하세요.
 
 > 공부하다 "왜?"가 생기면 각 챕터의 **파란 WHY 박스**를 먼저 확인하세요.

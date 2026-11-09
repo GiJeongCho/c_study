@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ch43 실무 종합: 고장 예측과 AI 기술별 금융/OMS 지도 · C언어 금융 IT 마스터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-ch="ch43">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">PART 3 · 머신러닝 &amp; LLM 트랙 · CHAPTER</p>
+  <div class="bignum">43</div>
+  <h1>실무 종합 — 고장 예측과 AI 기술별 금융/OMS 지도</h1>
+  <p class="lede">PART 3를 통해 머신러닝·LLM·비전·음성·멀티모달·강화학습까지 훑었습니다. 이 마지막 장은 두 가지를 묶습니다. 첫째, 금융 IT 현장에서 가장 흔하게 쓰이는 "<b>고장 예측(Predictive Maintenance)</b>" — 서버·DB·네트워크·배치잡이 터지기 전에 조기 경보를 뽑는 흐름 전체를 통계부터 LSTM·Autoencoder까지 정리합니다. 둘째, 지금까지 배운 모든 기술이 하나증권 퀀트실 OMS 운영의 어디에, 왜, 어떻게 쓰이는지를 하나의 지도로 그려 복습합니다.</p>
+  <div class="goals"><p class="goals-title">이 장에서 배울 것</p><ul>
+    <li>Maintenance 4단계 — 반응적 → 예방적 → 예측적(PdM) → 처방적(PxM)</li>
+    <li>통계 기반 이상감지: SPC, EWMA, 3σ, CUSUM</li>
+    <li>ML 기반 PdM: Isolation Forest, One-Class SVM, XGBoost</li>
+    <li>DL 기반 PdM: LSTM Autoencoder, Transformer anomaly</li>
+    <li>RUL (Remaining Useful Life) 예측 — 생존분석과 결합</li>
+    <li>금융 IT 고장 예측 유즈케이스 — 응답지연·디스크 사용량·메모리 리크·배치잡 실패</li>
+    <li>ML·LLM·RL·TTS/STT·비전 각 기술이 금융 실무 어디에 쓰이는가</li>
+    <li>하나증권 퀀트실 OMS 운영의 AI 전체 지도 (교대·장애·리서치·고객)</li>
+  </ul></div>
+</header>
+
+<h2 id="s43-1"><span class="num">43-1</span>고장 예측(Predictive Maintenance) — 전통·통계·ML·DL</h2>
+
+<h3 id="s43-1-1">Maintenance의 네 단계 — 왜 "예측"으로 가는가</h3>
+
+<p>설비·시스템 유지보수는 역사적으로 네 단계를 거치며 진화했습니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 230" width="760" role="img" aria-label="Maintenance 4단계: 반응적-예방적-예측적-처방적">
+  <text x="380" y="22" text-anchor="middle" class="bold">Maintenance 네 단계 — 왼쪽에서 오른쪽으로 성숙</text>
+
+  <!-- 1. Reactive -->
+  <rect class="hl" x="20" y="50" width="170" height="140" rx="10"/>
+  <text x="105" y="75" text-anchor="middle" class="bold">① Reactive</text>
+  <text x="105" y="92" text-anchor="middle" class="small">"터지면 고친다"</text>
+  <text x="105" y="118" text-anchor="middle" class="small">· 비용 ★★★</text>
+  <text x="105" y="135" text-anchor="middle" class="small">· 다운타임 ★★★</text>
+  <text x="105" y="152" text-anchor="middle" class="small acc">예: 응답 중단 뒤</text>
+  <text x="105" y="168" text-anchor="middle" class="small acc">서버 재부팅</text>
+
+  <path class="arrow" d="M190 120 H 215"/>
+
+  <!-- 2. Preventive -->
+  <rect class="hl" x="215" y="50" width="170" height="140" rx="10"/>
+  <text x="300" y="75" text-anchor="middle" class="bold">② Preventive</text>
+  <text x="300" y="92" text-anchor="middle" class="small">"주기적으로 교체"</text>
+  <text x="300" y="118" text-anchor="middle" class="small">· 비용 ★★</text>
+  <text x="300" y="135" text-anchor="middle" class="small">· 멀쩡해도 교체 비효율</text>
+  <text x="300" y="152" text-anchor="middle" class="small acc">예: 3개월마다</text>
+  <text x="300" y="168" text-anchor="middle" class="small acc">세션 캐시 재기동</text>
+
+  <path class="arrow" d="M385 120 H 410"/>
+
+  <!-- 3. Predictive -->
+  <rect class="hl2" x="410" y="50" width="170" height="140" rx="10"/>
+  <text x="495" y="75" text-anchor="middle" class="bold">③ Predictive (PdM)</text>
+  <text x="495" y="92" text-anchor="middle" class="small">"터지기 전에 감지"</text>
+  <text x="495" y="118" text-anchor="middle" class="small">· 비용 ★</text>
+  <text x="495" y="135" text-anchor="middle" class="small">· 센서 + ML 필요</text>
+  <text x="495" y="152" text-anchor="middle" class="small acc">예: 지연 상승 패턴</text>
+  <text x="495" y="168" text-anchor="middle" class="small acc">1시간 전 알림</text>
+
+  <path class="arrow" d="M580 120 H 605"/>
+
+  <!-- 4. Prescriptive -->
+  <rect class="box" x="605" y="50" width="130" height="140" rx="10"/>
+  <text x="670" y="75" text-anchor="middle" class="bold">④ Prescriptive</text>
+  <text x="670" y="92" text-anchor="middle" class="small">"뭘 해야 하는지도"</text>
+  <text x="670" y="118" text-anchor="middle" class="small">· LLM/RL 결합</text>
+  <text x="670" y="135" text-anchor="middle" class="small">· 조치안 자동 제안</text>
+  <text x="670" y="152" text-anchor="middle" class="small acc">(에이전트가</text>
+  <text x="670" y="168" text-anchor="middle" class="small acc">초안·사람 승인)</text>
+
+  <text x="380" y="213" text-anchor="middle" class="small acc">금융 IT는 ②~③ 중간, 선두 기관은 ③→④로 이동 중</text>
+</svg>
+<figcaption>그림 43-1 Maintenance 4단계. 예측(PdM)이 비용·안정성 모두 압도적. 2020년대 중반부터는 처방적(PxM)으로 넘어가는 중.</figcaption>
+</figure>
+
+<h3 id="s43-1-2">통계 기반 — SPC·EWMA·CUSUM</h3>
+
+<p>딥러닝 없이도 많은 고장은 통계 기반 이상감지로 잡힙니다. 특히 지표가 "안정적인 분포 주변에서 작게 흔들리는" 특성이면 전통 방법으로 충분.</p>
+
+<ul>
+<li><b>3σ 룰</b>: 지표가 μ ± 3σ 벗어나면 경보. 간단하지만 비정상 분포에 약함.</li>
+<li><b>EWMA (지수이동평균)</b>: 최근 데이터에 가중치. 서서히 올라가는 추세에 민감.</li>
+<li><b>CUSUM</b>: 누적 편차. 평균이 조금씩 밀리는 drift 감지에 강력.</li>
+<li><b>SPC (Statistical Process Control)</b>: 제조 품질 관리의 고전. 금융 지표에도 그대로 적용 가능.</li>
+</ul>
+
+<figure class="code"><figcaption>EWMA 기반 응답지연 조기 경보</figcaption>
+<pre><code class="language-python">import numpy as np
+
+def ewma_alert(latency_series, alpha=0.1, k=3):
+    """지수이동평균 + k·σ 상한 돌파 시 경보"""
+    mu, var = latency_series[0], 0.0
+    alerts = []
+    for i, x in enumerate(latency_series[1:], 1):
+        mu  = alpha * x + (1 - alpha) * mu
+        var = alpha * (x - mu) ** 2 + (1 - alpha) * var
+        upper = mu + k * np.sqrt(var)
+        if x > upper:
+            alerts.append((i, x, upper))
+    return alerts
+</code></pre></figure>
+
+<h3 id="s43-1-3">ML 기반 — Isolation Forest·One-Class SVM·XGBoost</h3>
+
+<p>다변량(여러 지표를 동시에)이거나 분포가 비선형이면 ML이 유리합니다.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>알고리즘</th><th>원리</th><th>어울리는 상황</th></tr></thead>
+<tbody>
+<tr><td><b>Isolation Forest</b></td><td>이상치는 랜덤 분할로 짧은 경로에 "격리됨"</td><td>라벨 없는 다변량 이상감지의 1순위</td></tr>
+<tr><td>One-Class SVM</td><td>정상 데이터만의 분포 경계 학습</td><td>정상 데이터만 많을 때</td></tr>
+<tr><td>Local Outlier Factor (LOF)</td><td>이웃 밀도 대비 자신의 밀도 비율</td><td>군집 밀도가 다양한 데이터</td></tr>
+<tr><td>XGBoost / LightGBM</td><td>지도학습으로 "장애 1시간 전" 라벨링 예측</td><td>과거 장애 라벨이 있을 때 (최강)</td></tr>
+</tbody></table></div>
+
+<figure class="code"><figcaption>Isolation Forest로 OMS 다변량 이상감지</figcaption>
+<pre><code class="language-python">from sklearn.ensemble import IsolationForest
+import pandas as pd
+
+# 10분 간격 다변량 메트릭 (CPU, mem, disk I/O, 응답지연 p95, 큐 길이, GC time, ...)
+X = pd.read_csv("oms_metrics_10min.csv")  # shape: (N, 12)
+
+iso = IsolationForest(contamination=0.01, random_state=42)  # 상위 1% 이상치
+iso.fit(X_train)
+
+score = -iso.decision_function(X_live)       # 높을수록 이상
+if score[-1] > threshold:
+    alert_oncall(dict(zip(X.columns, X_live[-1])))
+</code></pre></figure>
+
+<h3 id="s43-1-4">DL 기반 — LSTM Autoencoder와 Transformer Anomaly</h3>
+
+<p>시간 패턴이 복잡하거나 "서서히 변하는" 고장은 딥러닝 시퀀스 모델이 가장 강합니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 220" width="760" role="img" aria-label="LSTM Autoencoder로 이상감지">
+  <text x="380" y="22" text-anchor="middle" class="bold">LSTM Autoencoder — "정상 패턴만 학습해 복원 오차로 감지"</text>
+
+  <!-- Input -->
+  <rect class="hl" x="20" y="80" width="110" height="60" rx="6"/>
+  <text x="75" y="105" text-anchor="middle" class="small bold">정상 시계열</text>
+  <text x="75" y="123" text-anchor="middle" class="small">(60분 윈도우)</text>
+
+  <path class="arrow" d="M130 110 H 170"/>
+
+  <rect class="hl2" x="170" y="80" width="150" height="60" rx="6"/>
+  <text x="245" y="105" text-anchor="middle" class="small bold">Encoder LSTM</text>
+  <text x="245" y="123" text-anchor="middle" class="small">→ 압축 벡터 z</text>
+
+  <path class="arrow" d="M320 110 H 360"/>
+
+  <rect class="hl2" x="360" y="80" width="150" height="60" rx="6"/>
+  <text x="435" y="105" text-anchor="middle" class="small bold">Decoder LSTM</text>
+  <text x="435" y="123" text-anchor="middle" class="small">z → 복원 시계열</text>
+
+  <path class="arrow" d="M510 110 H 550"/>
+
+  <rect class="hl" x="550" y="80" width="190" height="60" rx="6"/>
+  <text x="645" y="100" text-anchor="middle" class="small bold">복원 오차 (MSE)</text>
+  <text x="645" y="118" text-anchor="middle" class="small">정상: 작음 · 이상: 큼</text>
+  <text x="645" y="133" text-anchor="middle" class="small acc">임계값 넘으면 알림</text>
+
+  <text x="380" y="180" text-anchor="middle" class="small">학습: 정상 패턴만 → 모델은 정상을 잘 복원하게 됨</text>
+  <text x="380" y="200" text-anchor="middle" class="small acc">추론: 이상 패턴은 복원이 안 돼 오차가 커짐 → 감지</text>
+</svg>
+<figcaption>그림 43-2 LSTM Autoencoder. "정상의 압축·복원"을 학습해 복원이 어긋나는 순간을 이상으로 본다.</figcaption>
+</figure>
+
+<p>최근은 <b>Transformer 기반 anomaly(TranAD, Anomaly Transformer)</b>가 많은 벤치마크에서 LSTM-AE를 능가합니다. 다만 데이터·GPU 요구가 커 "작게 시작"이면 Isolation Forest + 통계로 충분.</p>
+
+<h3 id="s43-1-5">RUL (Remaining Useful Life) 예측 — "언제 터질까"</h3>
+
+<p>"이상이다"뿐 아니라 "앞으로 얼마나 버틸까"까지 알면 교체·보강 일정을 짤 수 있습니다. 전통적으로 생존분석(Cox PH, Weibull), 최근은 LSTM 회귀로 "남은 수명(분·시간·일)"을 직접 예측합니다.</p>
+
+<figure class="code"><figcaption>RUL 라벨링 — 과거 장애 시점에서 역산</figcaption>
+<pre><code class="language-python">import pandas as pd
+
+df = pd.read_csv("server_metrics.csv")       # 1분 단위 지표
+incidents = pd.read_csv("incidents.csv")      # 과거 장애 (server_id, failed_at)
+
+# 각 시점 → "다음 장애까지 몇 분 남았는가" 라벨 생성
+def label_rul(group):
+    sid  = group.name
+    fail = incidents.query("server_id == @sid")["failed_at"]
+    out  = []
+    for ts in group["timestamp"]:
+        future = fail[fail > ts].min()
+        out.append((future - ts).total_seconds() / 60 if pd.notna(future) else None)
+    group["rul_minutes"] = out
+    return group
+
+df = df.groupby("server_id").apply(label_rul).dropna(subset=["rul_minutes"])
+# → LSTM 회귀 또는 LightGBM으로 rul_minutes 예측
+</code></pre></figure>
+
+<h3 id="s43-1-6">금융 IT에서의 고장 예측 — 실제 유즈케이스</h3>
+
+<div class="box fin"><p class="box-title" data-tag="퀀트 실무">OMS·금융 IT 고장 예측 유즈케이스</p>
+<div class="tbl"><table>
+<thead><tr><th>영역</th><th>타깃</th><th>추천 방법</th><th>조기 알림 시간</th></tr></thead>
+<tbody>
+<tr><td>주문·체결 응답지연</td><td>p95 latency 상승 전조</td><td>EWMA + Isolation Forest</td><td>10~60분</td></tr>
+<tr><td>디스크 사용량</td><td>포화 전 조기 경보</td><td>선형회귀/프로펫 추세 외삽</td><td>수 일~수 주</td></tr>
+<tr><td>메모리 리크</td><td>RSS 서서히 증가 패턴</td><td>CUSUM + LSTM-AE</td><td>수 시간~일</td></tr>
+<tr><td>세션/커넥션 풀 고갈</td><td>active ratio 패턴</td><td>EWMA + XGBoost</td><td>30~90분</td></tr>
+<tr><td>GC Pause / JVM 이상</td><td>GC time 급상승</td><td>통계 임계 + 로그 LLM 요약</td><td>즉시</td></tr>
+<tr><td>배치잡 실패</td><td>소요시간·메모리·입력량 조합</td><td>LightGBM 분류</td><td>잡 중간 체크포인트</td></tr>
+<tr><td>거래소 연결 끊김</td><td>heartbeat loss 패턴</td><td>마르코프 체인 + 임계</td><td>초 단위</td></tr>
+<tr><td>DB 쿼리 성능 저하</td><td>plan 변화 + 수행시간</td><td>DB 통계 + XGBoost</td><td>1~24시간</td></tr>
+<tr><td>네트워크 패킷 손실</td><td>TCP retransmit 비율</td><td>통계 임계 + ICMP 교차</td><td>즉시</td></tr>
+</tbody></table></div>
+<p>실무에서 가장 가성비가 좋은 조합: <b>통계(EWMA/CUSUM) + Isolation Forest + 과거 장애 라벨이 있으면 XGBoost</b>. LSTM-AE는 그다음, Transformer는 그다음.</p>
+</div>
+
+<h2 id="s43-2"><span class="num">43-2</span>ML·LLM·RL·TTS/STT가 금융 실무 어디에 쓰이는가</h2>
+
+<h3 id="s43-2-1">기술별 금융 활용 매트릭스</h3>
+
+<p>지금까지 다룬 모든 기술이 "금융의 어디에 쓰이는지"를 한 눈에 비교합니다. (일부 영역은 중복)</p>
+
+<div class="tbl"><table>
+<thead><tr><th>기술</th><th>리서치·퀀트</th><th>트레이딩·집행</th><th>리스크·컴플라이언스</th><th>운영·OMS</th><th>고객·CS</th></tr></thead>
+<tbody>
+<tr><td><b>전통 ML (XGBoost·LightGBM)</b></td><td>알파팩터 조합, 종목 선택</td><td>슬리피지 예측</td><td>신용·사기 탐지</td><td>로그 분류, 배치잡 실패 예측</td><td>이탈 예측</td></tr>
+<tr><td><b>시계열 (ARIMA·GARCH·Prophet, Box-Jenkins · auto_arima)</b></td><td>변동성·수익률 예측</td><td>마켓임팩트</td><td>VaR, 유동성 리스크</td><td>자원 수요 예측, 디스크 포화</td><td>콜 수요 예측</td></tr>
+<tr><td><b>클러스터링·PCA</b></td><td>팩터 분해, 유사종목</td><td>포트폴리오 리밸런싱</td><td>이상거래 패턴</td><td>로그 템플릿화</td><td>세분화 (segmentation)</td></tr>
+<tr><td><b>딥러닝 (LSTM·Autoencoder)</b></td><td>딥러닝 알파 (주의)</td><td>-</td><td>이상감지 (Fraud, Anti-ML)</td><td>고장 예측, 메모리 리크 감지</td><td>-</td></tr>
+<tr><td><b>Transformer·LLM</b></td><td>뉴스감성·공시요약·실적콜 톤</td><td>-</td><td>규제문서 Q&amp;A, 거래메모 요약</td><td>로그 요약, 장애 보고서 초안, 매뉴얼 Q&amp;A, Cursor 코딩</td><td>상담 요약, 챗봇</td></tr>
+<tr><td><b>RAG · 지식그래프</b></td><td>사내 리서치 검색</td><td>-</td><td>규정 조문 Q&amp;A</td><td>장애 매뉴얼 Q&amp;A, 유사 사건 검색</td><td>FAQ 봇</td></tr>
+<tr><td><b>LLM 에이전트 (Cursor·Claude Code)</b></td><td>리서치 자동화 초안</td><td>-</td><td>-</td><td>운영 스크립트 수정, 대시보드 재작성, 로그 1차 조사</td><td>-</td></tr>
+<tr><td><b>비전 (CNN·YOLO·OCR)</b></td><td>차트 패턴, 위성 대안데이터</td><td>-</td><td>-</td><td>CCTV, 대시보드 스크린샷</td><td>eKYC(신분증·얼굴·라이브니스)</td></tr>
+<tr><td><b>멀티모달 LLM (Claude Vision·GPT-4o·Gemini)</b></td><td>리서치 PDF·차트 수치 추출</td><td>-</td><td>공시 PDF, 복합 문서</td><td>장애 화면 캡처 해석, 대시보드 → 자연어 보고</td><td>영상 민원</td></tr>
+<tr><td><b>음성 ASR (Whisper)</b></td><td>실적콜 전사·요약</td><td>트레이더 통화 녹취</td><td>MiFID II 통화 보관</td><td>-</td><td>콜녹취 분석, 민원 분류</td></tr>
+<tr><td><b>TTS (음성 합성)</b></td><td>-</td><td>-</td><td>-</td><td>야간 당직 음성 알림</td><td>IVR, 접근성 (시각장애)</td></tr>
+<tr><td><b>음성 LLM (GPT-4o Realtime)</b></td><td>-</td><td>-</td><td>-</td><td>음성 상담 봇 (내부 운영 Q&amp;A)</td><td>실시간 음성 상담</td></tr>
+<tr><td><b>강화학습 (PPO·SAC)</b></td><td>포트폴리오 최적화 (주의)</td><td>집행 알고리즘, 시장조성, 옵션 헤지</td><td>리스크 한도 조정</td><td>오토스케일링·큐잉·캐시 (벤더 내부)</td><td>-</td></tr>
+<tr><td><b>RLHF·DPO·GRPO</b></td><td>(간접) 사용 LLM의 "선호 정렬" 뿌리</td><td>-</td><td>-</td><td>(간접) Claude·GPT의 지시 따르기 근원</td><td>(간접) 상담 챗봇 톤</td></tr>
+<tr><td><b>고장 예측 (Isolation Forest·LSTM-AE)</b></td><td>-</td><td>-</td><td>-</td><td>★ 핵심: 응답지연·디스크·메모리 리크·배치 실패·GC Pause 조기 경보</td><td>콜 수요 피크 예측</td></tr>
+</tbody></table></div>
+
+<h3 id="s43-2-2">상황별 "어떤 기술을 쓸까" 결정 트리</h3>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 320" width="760" role="img" aria-label="상황별 기술 선택 결정 트리">
+  <text x="380" y="22" text-anchor="middle" class="bold">상황별 기술 선택 가이드</text>
+
+  <!-- Root -->
+  <rect class="hl2" x="300" y="40" width="160" height="40" rx="6"/>
+  <text x="380" y="65" text-anchor="middle" class="small bold">입력 데이터 종류?</text>
+
+  <!-- 숫자 시계열 -->
+  <path class="arrow" d="M330 80 L 120 115"/>
+  <text x="200" y="100" class="small">숫자 시계열</text>
+  <rect class="hl" x="30" y="115" width="180" height="60" rx="6"/>
+  <text x="120" y="135" text-anchor="middle" class="small bold">PdM/이상감지</text>
+  <text x="120" y="155" text-anchor="middle" class="small">EWMA/CUSUM → ISO Forest</text>
+  <text x="120" y="170" text-anchor="middle" class="small">→ LSTM-AE</text>
+
+  <!-- 자연어·문서 -->
+  <path class="arrow" d="M380 80 L 380 115"/>
+  <text x="400" y="100" class="small">자연어·문서</text>
+  <rect class="hl" x="290" y="115" width="180" height="60" rx="6"/>
+  <text x="380" y="135" text-anchor="middle" class="small bold">LLM / RAG</text>
+  <text x="380" y="155" text-anchor="middle" class="small">Claude·GPT + 벡터DB</text>
+  <text x="380" y="170" text-anchor="middle" class="small">관계 많으면 GraphRAG</text>
+
+  <!-- 이미지·화면 -->
+  <path class="arrow" d="M430 80 L 640 115"/>
+  <text x="560" y="100" class="small">이미지·화면</text>
+  <rect class="hl" x="550" y="115" width="180" height="60" rx="6"/>
+  <text x="640" y="135" text-anchor="middle" class="small bold">비전 / 멀티모달</text>
+  <text x="640" y="155" text-anchor="middle" class="small">YOLO (실시간) /</text>
+  <text x="640" y="170" text-anchor="middle" class="small">Claude Vision (분석)</text>
+
+  <!-- 음성 -->
+  <path class="arrow" d="M330 200 L 180 240"/>
+  <rect class="hl2" x="300" y="200" width="160" height="40" rx="6"/>
+  <text x="380" y="225" text-anchor="middle" class="small bold">음성이면?</text>
+
+  <path class="arrow" d="M310 240 L 180 275"/>
+  <text x="240" y="258" class="small">배치 전사</text>
+  <rect class="hl" x="40" y="275" width="180" height="35" rx="6"/>
+  <text x="130" y="297" text-anchor="middle" class="small bold">Whisper (large-v3-turbo)</text>
+
+  <path class="arrow" d="M380 240 L 380 275"/>
+  <text x="400" y="258" class="small">실시간 대화</text>
+  <rect class="hl" x="290" y="275" width="180" height="35" rx="6"/>
+  <text x="380" y="297" text-anchor="middle" class="small bold">GPT-4o Realtime / Gemini Live</text>
+
+  <path class="arrow" d="M450 240 L 580 275"/>
+  <text x="520" y="258" class="small">알림 발화</text>
+  <rect class="hl" x="540" y="275" width="180" height="35" rx="6"/>
+  <text x="630" y="297" text-anchor="middle" class="small bold">TTS (OpenAI/ElevenLabs)</text>
+
+  <!-- 순차적 결정 -->
+  <path class="arrow" d="M380 170 L 380 200"/>
+  <text x="500" y="195" class="small">순차적 결정 (집행·헤지·시장조성)이면? → <b>RL (PPO·SAC)</b></text>
+</svg>
+<figcaption>그림 43-3 결정 트리. "데이터 종류" → "작업 유형" → "실시간성"의 세 질문으로 거의 모든 선택이 결정된다.</figcaption>
+</figure>
+
+<h2 id="s43-3"><span class="num">43-3</span>하나증권 OMS 운영 AI 전체 지도</h2>
+
+<p>이제 모든 기술을 하나증권 퀀트실 OMS 운영의 하루에 매핑해 봅니다.</p>
+
+<figure class="diagram">
+<svg viewBox="0 0 760 400" width="760" role="img" aria-label="하나증권 OMS 운영의 AI 전체 지도">
+  <text x="380" y="22" text-anchor="middle" class="bold">하나증권 퀀트실 OMS 운영 — AI 전체 지도</text>
+
+  <!-- 장전 (08:00~09:00) -->
+  <rect class="hl" x="20" y="50" width="170" height="320" rx="10"/>
+  <text x="105" y="75" text-anchor="middle" class="bold">장전 (08:00~09:00)</text>
+
+  <text x="30" y="100" class="small bold">· 리서치 PDF 요약</text>
+  <text x="30" y="117" class="small acc">Claude·GPT-4o</text>
+  <text x="30" y="140" class="small bold">· 뉴스 감성 집계</text>
+  <text x="30" y="157" class="small acc">LLM 분류</text>
+  <text x="30" y="180" class="small bold">· 공시 PDF 자동 요약</text>
+  <text x="30" y="197" class="small acc">멀티모달 LLM</text>
+  <text x="30" y="220" class="small bold">· 서버 Health Check</text>
+  <text x="30" y="237" class="small acc">PdM 대시보드</text>
+  <text x="30" y="260" class="small bold">· 배치잡 성공 체크</text>
+  <text x="30" y="277" class="small acc">XGBoost 예측</text>
+  <text x="30" y="300" class="small bold">· 실적콜 전사·요약</text>
+  <text x="30" y="317" class="small acc">Whisper + LLM</text>
+  <text x="30" y="340" class="small bold">· 어제 장애 리뷰</text>
+  <text x="30" y="357" class="small acc">LLM 보고서 초안</text>
+
+  <!-- 장중 (09:00~15:30) -->
+  <rect class="hl2" x="200" y="50" width="170" height="320" rx="10"/>
+  <text x="285" y="75" text-anchor="middle" class="bold">장중 (09:00~15:30)</text>
+
+  <text x="210" y="100" class="small bold">· 응답지연 실시간 감지</text>
+  <text x="210" y="117" class="small acc">EWMA + ISO Forest</text>
+  <text x="210" y="140" class="small bold">· 거래소 heartbeat</text>
+  <text x="210" y="157" class="small acc">임계값 알림</text>
+  <text x="210" y="180" class="small bold">· 집행 알고리즘</text>
+  <text x="210" y="197" class="small acc">RL (PPO) 추천, 사람 집행</text>
+  <text x="210" y="220" class="small bold">· 이상거래 감지</text>
+  <text x="210" y="237" class="small acc">Isolation Forest</text>
+  <text x="210" y="260" class="small bold">· 로그 ERROR 분류</text>
+  <text x="210" y="277" class="small acc">LLM 요약 + 템플릿화</text>
+  <text x="210" y="300" class="small bold">· 대시보드 모니터링</text>
+  <text x="210" y="317" class="small acc">사람 + 멀티모달 LLM</text>
+  <text x="210" y="340" class="small bold">· 성문 인증 (텔레뱅킹)</text>
+  <text x="210" y="357" class="small acc">ECAPA + 2FA</text>
+
+  <!-- 장후 (15:30~18:00) -->
+  <rect class="hl" x="380" y="50" width="170" height="320" rx="10"/>
+  <text x="465" y="75" text-anchor="middle" class="bold">장후 (15:30~18:00)</text>
+
+  <text x="390" y="100" class="small bold">· 일마감 배치 모니터</text>
+  <text x="390" y="117" class="small acc">LightGBM 실패 예측</text>
+  <text x="390" y="140" class="small bold">· 정합성 검증</text>
+  <text x="390" y="157" class="small acc">통계 + LLM 리포트</text>
+  <text x="390" y="180" class="small bold">· 알파팩터 리밸런싱</text>
+  <text x="390" y="197" class="small acc">XGBoost + PCA</text>
+  <text x="390" y="220" class="small bold">· 콜녹취 품질평가</text>
+  <text x="390" y="237" class="small acc">Whisper + LLM</text>
+  <text x="390" y="260" class="small bold">· 분쟁 통화 샘플링</text>
+  <text x="390" y="277" class="small acc">LLM 쟁점 추출</text>
+  <text x="390" y="300" class="small bold">· 리서치 리포트 지원</text>
+  <text x="390" y="317" class="small acc">RAG 검색</text>
+  <text x="390" y="340" class="small bold">· 코드 리뷰·개선</text>
+  <text x="390" y="357" class="small acc">Cursor Agent</text>
+
+  <!-- 야간 (18:00~익일 08:00) -->
+  <rect class="box" x="560" y="50" width="180" height="320" rx="10"/>
+  <text x="650" y="75" text-anchor="middle" class="bold">야간 (18:00~08:00)</text>
+
+  <text x="570" y="100" class="small bold">· 서버 PdM 알림</text>
+  <text x="570" y="117" class="small acc">LSTM-AE 1시간 전 알림</text>
+  <text x="570" y="140" class="small bold">· 디스크·메모리 추세</text>
+  <text x="570" y="157" class="small acc">Prophet + CUSUM</text>
+  <text x="570" y="180" class="small bold">· 당직 음성 알림</text>
+  <text x="570" y="197" class="small acc">TTS + Twilio 전화</text>
+  <text x="570" y="220" class="small bold">· 장애 1차 조사 에이전트</text>
+  <text x="570" y="237" class="small acc">Claude Agent + RAG</text>
+  <text x="570" y="260" class="small bold">· 글로벌 뉴스 감성</text>
+  <text x="570" y="277" class="small acc">LLM 분류</text>
+  <text x="570" y="300" class="small bold">· 백테스트 재현</text>
+  <text x="570" y="317" class="small acc">전통 Python + 사람</text>
+  <text x="570" y="340" class="small bold">· 매뉴얼 Q&amp;A 봇</text>
+  <text x="570" y="357" class="small acc">RAG + 사내 LLM</text>
+
+  <text x="380" y="395" text-anchor="middle" class="small acc">공통: 민감데이터는 사내 LLM/Whisper, 외부 API는 공개 정보만. 모든 "결정"은 사람 승인.</text>
+</svg>
+<figcaption>그림 43-4 하나증권 OMS 운영의 하루와 각 시간대의 AI 활용. 운영자는 "AI 결과를 검토·판단"이 핵심 업무가 된다.</figcaption>
+</figure>
+
+<h3 id="s43-3-1">하나증권 OMS 운영자가 꼭 알아야 할 "AI 원칙" 10가지</h3>
+
+<ol class="steps">
+<li><b>민감데이터는 사내</b>: 고객정보·내부전략은 공개 API 금지, 사내 LLM(Llama 3.3 70B·Qwen2.5 72B)·사내 Whisper.</li>
+<li><b>집행은 사람</b>: ML/LLM/RL은 "추천·초안·분류"에만, 돈 움직이는 결정은 사람. 자동 집행 금지.</li>
+<li><b>감사 로깅</b>: 모든 AI 입출력·에이전트 tool call은 로그. 금감원 검사 대응·사후 추적.</li>
+<li><b>Human-in-the-loop</b>: 특히 LLM 에이전트는 승인 게이트 필수. 되돌릴 수 없는 액션은 반드시 확인.</li>
+<li><b>프롬프트는 코드처럼</b>: git 버저닝, 변경 시 회귀 테스트, 모델 버전도 고정.</li>
+<li><b>라우팅</b>: 작업·민감도·속도에 따라 사내/Flash/Sonnet/Opus 4를 라우팅. 하나에 올인 금지.</li>
+<li><b>Deepfake 방어</b>: 음성·이미지만으로 지시 실행 금지. 2중 채널 검증.</li>
+<li><b>백테스트 함정</b>: ML/RL 모두 "데이터 누수·survivorship bias·과적합"을 가장 먼저 의심. walk-forward.</li>
+<li><b>이상감지는 통계부터</b>: 통계(EWMA/CUSUM) → Isolation Forest → LSTM-AE 순서. 작게 시작.</li>
+<li><b>지속 모니터링</b>: 데이터 drift, model drift, 분포 변화 자동 알림. 분기별 재학습.</li>
+</ol>
+
+<div class="box fin"><p class="box-title" data-tag="퀀트 실무">"OMS 운영자는 어디까지 알아야 하나" — 한 줄 요약</p>
+<p>운영자는 "<b>모델을 직접 만들 필요는 없지만, 모델이 왜 그런 결정을 내렸는지 로그로 설명할 수 있어야 하고, 모델이 틀렸을 때 즉시 중단·롤백할 수 있어야 한다</b>"가 핵심입니다. ML/LLM/RL/음성 모두 "결과를 검토·판단"하는 능력이 있으면 충분. 그 능력이 바로 PART 1·2에서 쌓은 C·메모리·전문·배치·로그 역량 + PART 3의 AI 이해입니다.</p>
+</div>
+
+<div class="ex"><p class="ex-title">예제 43-1 — 종합 설계 <span class="lv">난이도 ★★★</span></p>
+<p>하나증권 퀀트실에 "장중 OMS 응답지연 → 야간 당직 호출 → 장애 보고서" 전 과정을 자동화하는 파이프라인을 설계하라는 요청이 왔습니다. 어떤 기술을 어떻게 조합할까요?</p>
+<details><summary>정답과 해설 보기</summary>
+<ol>
+<li><b>① 조기 감지 (장중, 10분~1시간 전)</b>: 응답지연·GC·메모리·큐 길이 다변량 지표를 Isolation Forest + EWMA로 실시간 스코어링. 임계 돌파 시 Datadog/Grafana 알림.</li>
+<li><b>② 장애 분류 (즉시)</b>: 최근 10분 로그에서 ERROR·WARN만 뽑아 사내 LLM(Llama 3.3 70B)에 넣어 "패턴 분류 + 영향 범위" 보고. 과거 유사 티켓 벡터 검색(RAG).</li>
+<li><b>③ 야간 당직 호출 (18:00~)</b>: 심각도 ≥ P2이면 TTS(OpenAI/ElevenLabs)로 2문장 음성 생성 + Twilio로 담당자 전화. 음성에 "뭐 터졌고 어디 매뉴얼 보라" 핵심.</li>
+<li><b>④ 1차 조사 에이전트</b>: Claude Code / 사내 에이전트에게 ReadOnly 권한만 부여, 로그·메트릭·매뉴얼을 조회해 "가설 3개 + 조치안 초안" 생성. 집행 X.</li>
+<li><b>⑤ 사람 결정</b>: 당직자가 승인하거나 재분석. 모든 의사결정 로그 남김.</li>
+<li><b>⑥ 복구 후 보고서</b>: 사건 종료 후 LLM이 (감지→전파→원인→복구→재발방지) 템플릿으로 보고서 초안. 사람이 검토·보완.</li>
+<li><b>⑦ 사후 학습</b>: 라벨링된 사건을 다음 날 벡터DB·학습셋에 추가. 다음부터 자동 분류 가능.</li>
+</ol>
+<p>조합: <b>PdM(①) + LLM 분류(②) + TTS(③) + LLM 에이전트(④) + 사람(⑤) + LLM 보고서(⑥) + RAG 학습(⑦)</b>. 핵심은 "AI가 1차, 사람이 결정, 결과를 다시 AI에 피드백"의 루프.</p>
+</details></div>
+
+<h2 id="s43-key">핵심 정리</h2>
+<ul class="summary-list">
+<li>Maintenance는 반응적 → 예방적 → 예측적(PdM) → 처방적(PxM) 순으로 성숙. 금융 IT는 ②~③ 중간.</li>
+<li>통계 PdM: 3σ·EWMA·CUSUM·SPC. 작게 시작할 때 가장 가성비 좋음.</li>
+<li>ML PdM: Isolation Forest(라벨 없이), One-Class SVM, LOF, XGBoost(라벨 있으면).</li>
+<li>DL PdM: LSTM-AE("정상만 학습, 복원 오차 큰 걸 이상"), Transformer anomaly.</li>
+<li>RUL: 생존분석(Cox/Weibull) 또는 LSTM 회귀로 "남은 수명" 예측.</li>
+<li>금융 IT 유즈케이스: 응답지연·디스크·메모리 리크·세션 풀·GC·배치 실패·거래소 heartbeat·DB·네트워크.</li>
+<li>기술별 금융 활용: ML(알파·사기), 시계열(변동성·VaR), LLM(요약·분류·에이전트), 비전(KYC·차트), 음성(실적콜·녹취·당직), RL(집행·헤지·시장조성).</li>
+<li>결정 트리: 데이터 종류 → 작업 유형 → 실시간성. 3질문으로 거의 모든 기술 선택이 결정.</li>
+<li>OMS 하루의 AI: 장전(요약), 장중(실시간 감지·집행), 장후(배치·보고), 야간(PdM·에이전트·당직 알림).</li>
+<li>원칙 10가지: 사내 LLM·집행은 사람·감사 로깅·HITL·프롬프트 버저닝·라우팅·Deepfake 방어·백테스트 함정·통계부터·drift 모니터링.</li>
+<li>운영자의 역할: "모델을 만들기"보다 "모델 결정을 설명·검증·중단"할 수 있는 능력. PART 1·2 + PART 3 융합.</li>
+</ul>
+
+<h2 id="s43-cs">면접 질문</h2>
+<div class="box iv"><p class="box-title" data-tag="면접">자주 나오는 질문</p>
+<details><summary>Q1. 고장 예측(Predictive Maintenance)을 어떻게 시작하시겠어요?</summary><p>"작게·빠르게·결과 검증 가능하게" 시작합니다. (1) 단일 지표(예: 응답지연 p95)에 EWMA + CUSUM 임계로 가장 흔한 패턴 먼저. (2) 과거 장애 라벨이 있으면 XGBoost로 "장애 1시간 전" 분류 지도학습. 없으면 Isolation Forest로 다변량 이상감지. (3) 패턴이 복잡·장기(수 시간~일)면 LSTM Autoencoder. (4) RUL 필요하면 LSTM 회귀 또는 Weibull. 반드시 (a) 과거 장애의 confusion matrix로 성능 검증, (b) false alert 비용 vs miss 비용 비교, (c) alert fatigue 방지(1~5% 이상치 설정), (d) 운영자가 "왜 알렸는지" 즉시 확인할 수 있는 explain 기능.</p></details>
+<details><summary>Q2. OMS 응답지연 조기 경보를 10분 전에 띄우려면 어떻게 해야 할까요?</summary><p>세 레이어로 설계합니다. (1) <b>실시간 (초~분)</b>: p95 latency·GC time·큐 길이에 EWMA + Isolation Forest. 임계 돌파 시 즉시 알림. (2) <b>단기 예측 (10분 이내)</b>: 최근 10분 다변량 시퀀스를 LightGBM/XGBoost로 "다음 10분 지연 상승 여부" 분류. 과거 라벨링된 사건 데이터 필요. (3) <b>장기 (1시간~)</b>: LSTM Autoencoder나 Prophet으로 추세 외삽. 알림이 뜨면 사내 LLM이 최근 로그·배포 이력·외부 이벤트(거래소 공지 등)와 결합해 "가장 가능성 높은 원인 3개" 요약. 담당자는 그 요약으로 선제 조치. 핵심은 "다층 알림 + 설명 가능 + 사람 승인".</p></details>
+<details><summary>Q3. ML·LLM·RL 중 금융 운영에서 가장 즉시 가치 있는 건?</summary><p>개인 체감으로는 (1) <b>LLM</b>이 압도적입니다. 로그 요약·장애보고서 초안·매뉴얼 Q&amp;A·코드 리뷰·공시 요약 등 "사람 시간을 1~2시간 → 10분"으로 줄이는 효과가 크고, 즉시 쓸 수 있습니다. (2) <b>ML(Isolation Forest·XGBoost)</b>은 조용히 가장 많은 가치를 냅니다 — 사기·이상거래·배치 실패·고장 예측. (3) <b>RL</b>은 가장 멋있지만 운영에 직접 쓰기엔 아직 리스크·규제 측면 어려움. 집행 알고리즘은 리서치/트레이딩 데스크 몫이고, 운영자는 그 RL 결과물의 constraint·로그·설명을 검증. 즉, "LLM은 바로, ML은 꾸준히, RL은 리서치가 하면 운영자가 검증".</p></details>
+<details><summary>Q4. 음성 기술(STT·TTS)이 OMS 운영에 왜 유용한가요?</summary><p>세 가지 포인트. (1) <b>야간 당직 음성 알림</b>: 자고 있는 담당자를 깨우는 가장 확실한 수단이 전화. LLM이 2문장 요약 → TTS → 전화. 깨어서 바로 상황 파악. (2) <b>실적 발표 콜</b>: Whisper + LLM으로 야간 미국 콜 자동 전사·요약 → 다음 날 아침 리서치 요약으로. (3) <b>통화 녹취 분석</b>: 트레이딩·CS 통화에서 분쟁 쟁점·민원 자동 분류. 또 보너스로 (4) 성문인증(ECAPA)으로 텔레뱅킹 2FA, (5) Deepfake Voice 탐지로 임원 사칭 송금 사기 방어. 중요: 통화 녹취는 법적 보관·동의가 필수고, 민감 음성은 사내 Whisper를 쓴다.</p></details>
+<details><summary>Q5. 왜 운영자가 PART 1·2(C·메모리·전문·배치)를 알아야 PART 3(AI)이 쓸모 있나요?</summary><p>세 가지 때문입니다. (1) <b>AI가 알려 준 것을 검증할 능력</b>: LLM이 "메모리 리크 가능성"이라 할 때 그 로그를 보고 valgrind·ASan 관점에서 확인할 수 있어야 신뢰하거나 반박 가능. (2) <b>AI가 틀렸을 때 즉시 복구</b>: 에이전트가 잘못된 스크립트 수정을 PR로 올려도, C/전문 지식이 있으면 즉시 알아보고 반려. (3) <b>데이터 품질·레이블링</b>: ML 모델은 "C 전문·배치·로그 설계"가 돼 있어야 쓸만한 데이터를 뽑을 수 있음. 결론: AI는 운영자를 대체하지 않고 "C 레벨 이해자 + AI"가 가장 강한 운영자. PART 1·2는 PART 3의 "검증 능력"이자 "최후의 안전망"입니다.</p></details>
+</div>
+
+</main>
+</div></div>
+<script src="assets/app.js"></script>
+</body>
+</html>
