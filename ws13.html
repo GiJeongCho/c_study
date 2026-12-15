@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 13 · 택배 상자를 한 겹씩 열어보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws13">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 03 · 정상 대화 익히기</p>
+  <div class="bignum">13</div>
+  <h1>택배 상자를 한 겹씩 열어보기</h1>
+  <p class="lede">내용과 주소가 적힌 겉부분을 구별한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws12.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s13-1">
+<span class="num">13-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>데이터</dt>
+<dd>실제로 전하고 싶은 내용</dd>
+</div>
+<div>
+<dt>헤더</dt>
+<dd>주소·순서처럼 앞에 붙이는 정보</dd>
+</div>
+<div>
+<dt>계층</dt>
+<dd>서로 다른 역할을 나누어 맡은 층</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-13-concept-0">
+<h2 id="s13-2">
+<span class="num">13-2</span>쉽게 풀어 읽기</h2>
+<p>편지에는 내용만 있는 것이 아닙니다. 봉투에는 주소가 적히고, 택배 상자에는 이번 구간의 배송 정보가 붙습니다. 컴퓨터의 작은 메시지에도 비슷하게 여러 겉부분이 붙습니다.</p>
+<p>프로그램이 만든 내용 바깥에 TCP, IP, Ethernet 정보가 차례로 붙는 예를 봅니다. 이름을 먼저 외우지 말고 “내용 → 프로그램 구분과 순서 → 목적지 → 이번 구간 전달”을 읽으세요.</p>
+<p>그래서 내용이 100바이트라고 전체 상자가 100바이트인 것은 아닙니다. 상세 창은 겉부분을 차례대로 펼쳐 읽게 해줍니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 13 · 상자 안의 상자: 캡슐화</div>
+<div class="diagram-scroll" tabindex="0" aria-label="상자 안의 상자: 캡슐화 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 435" role="img" aria-labelledby="fig-2-title fig-2-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-2-title">상자 안의 상자: 캡슐화</title>
+<desc id="fig-2-desc">앱 데이터에 TCP, IP, Ethernet 헤더가 차례로 붙습니다. payload 길이와 프레임 길이는 다릅니다.</desc>
+<defs>
+<marker id="fig-2-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="435" rx="12" fill="#fbfdfb"/>
+<rect x="28" y="28" width="664" height="320" rx="12" fill="#e9eff5" stroke="#9bb3c3"/>
+<text x="48" y="62" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">Ethernet 프레임 · 같은 링크에서 전달</text>
+<rect x="55" y="88" width="610" height="235" rx="12" fill="#e8f4ee" stroke="#9bbfac"/>
+<text x="75" y="120" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">IPv4 패킷 · 목적지 호스트로 전달</text>
+<rect x="83" y="144" width="554" height="155" rx="12" fill="#fff3df" stroke="#d9bd87"/>
+<text x="103" y="176" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">TCP 세그먼트 · 포트와 바이트 순서</text>
+<rect x="112" y="198" width="496" height="72" rx="12" fill="#fff" stroke="#c9d5cf"/>
+<text x="360" y="228" font-size="20" fill="#203e49" text-anchor="middle" font-weight="700">앱 데이터 100바이트</text>
+<text x="360" y="252" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">예: HTTP 요청의 내용</text>
+<text x="360" y="382" font-size="22" fill="#203e49" text-anchor="middle" font-weight="700">14 + 20 + 20 + 100 = 154바이트</text>
+<text x="360" y="410" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">옵션·VLAN 없음, Ethernet FCS 제외인 예시</text>
+</svg>
+</div>
+<figcaption>앱 데이터에 TCP, IP, Ethernet 헤더가 차례로 붙습니다. payload 길이와 프레임 길이는 다릅니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>내용 100 + TCP 정보 20 + IPv4 정보 20 + Ethernet 정보 14 = 154바이트입니다. 옵션과 추가 정보가 없는 이 예제에서만의 계산입니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>그림의 가장 안쪽에서 내용 100바이트를 찾습니다.</li>
+<li>바깥으로 나가며 세 겹의 정보를 찾습니다.</li>
+<li>“내용 크기와 전체 크기는 다르다”라고 말해 봅니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s13-3">
+<span class="num">13-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-13-1" data-key="12-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-13-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 내용이 100바이트이고 겉정보가 더 붙으면 전체는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q12-0" value="0">
+<span>반드시 100바이트</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q12-0" value="1">
+<span>100바이트보다 커질 수 있다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="12">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-13-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>IP는 최종 목적지, MAC은 이번 구간의 수신자입니다</h4>
+<p>직접 연결된 IPv4 Ethernet 네트워크에서 다른 서브넷으로 보내려면 먼저 라우팅 테이블로 다음 홉을 고릅니다. 별도 경로가 없다면 보통 기본 게이트웨이를 사용합니다. Ethernet 목적지 MAC에는 그 다음 홉의 MAC을, IP 목적지에는 원래 외부 서버 주소를 넣습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>내 PC → 집 공유기 → 외부 웹서버라면 첫 상자의 MAC 주소는 집 공유기, IP 주소는 외부 웹서버를 가리키는 것이 일반적입니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 모든 통신이 기본 게이트웨이로 가는 것은 아닙니다. 같은 서브넷의 직접 경로·더 구체적인 경로·터널은 별도입니다.</p>
+<a class="concept-question" href="#question-13-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-13-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>데이터 길이와 전체 길이를 따로 계산합니다</h4>
+<p>payload는 해당 계층이 운반하는 내용입니다. TCP payload 100바이트 앞에 TCP 헤더, 그 앞에 IP 헤더, 그 앞에 Ethernet 헤더가 붙습니다. 따라서 “100바이트를 보냈다”는 말에는 어느 계층 기준인지가 필요합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>옵션 없는 TCP 20 + IPv4 20 + Ethernet 14 + 앱 데이터 100 = 154바이트입니다. 이 예시는 FCS를 제외했습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 헤더 옵션·VLAN·패딩·FCS 포함 여부가 달라지면 전체 길이도 달라집니다. 숫자 하나를 모든 패킷에 적용하지 마세요.</p>
+<a class="concept-question" href="#question-13-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>친구에게 편지를 보낸다고 생각해 봅시다. 편지 내용이 <b>애플리케이션 데이터</b>입니다. 어느 프로그램이 받을지 적는 것이 <b>포트</b>, 어느 컴퓨터로 갈지 적는 것이 <b>IP</b>, 지금 옆 구간에서 누구에게 전달할지 적는 것이 <b>MAC</b>입니다.</p>
+<div class="layers">
+<div>애플리케이션 · HTTP / DNS <small>무슨 말을 할까?</small>
+</div>
+<div>전송 · TCP / UDP <small>어느 프로그램에게, 어떻게 전달할까?</small>
+</div>
+<div>네트워크 · IPv4 / IPv6 <small>어느 호스트로 갈까?</small>
+</div>
+<div>링크 · Ethernet / Wi-Fi <small>이번 구간에서 누구에게 건넬까?</small>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>단어</th>
+<th>쉬운 뜻</th>
+<th>분석할 때의 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>프레임</td>
+<td>이번 길에서 옮기는 상자</td>
+<td>Ethernet 헤더, MAC, VLAN 등을 확인</td>
+</tr>
+<tr>
+<td>패킷</td>
+<td>IP 주소를 붙인 운반물</td>
+<td>출발지·목적지 IP와 TTL 등을 확인</td>
+</tr>
+<tr>
+<td>TCP 세그먼트</td>
+<td>순서를 붙인 데이터 조각</td>
+<td>포트·SEQ·ACK·윈도우를 확인</td>
+</tr>
+<tr>
+<td>UDP 데이터그램</td>
+<td>간단하게 보내는 메시지</td>
+<td>포트와 길이 확인, 전달 보장은 앱 몫</td>
+</tr>
+<tr>
+<td>캡처</td>
+<td>오가는 것을 기록</td>
+<td>보낸 행동 자체가 아니라 수집 지점에서 보인 기록</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>주소는 같은 역할이 아닙니다</h3>
+<p>외부 웹사이트로 보내는 경우 목적지 IP는 웹서버일 수 있지만, Ethernet 목적지 MAC은 보통 <b>내 기본 게이트웨이</b>입니다. 라우터를 지날 때 링크 계층 헤더는 바뀝니다. NAT가 있다면 IP나 포트도 변환될 수 있습니다.</p>
+<aside class="box warn">
+<strong>자주 하는 오해</strong>
+<p>“이 MAC이 보이므로 멀리 있는 서버의 랜카드 주소다”는 결론은 잘못입니다. 먼저 캡처 지점과 같은 링크인지 확인하세요. 포트 443도 HTTPS의 강한 단서이지 프로그램 정체의 보증은 아닙니다.</p>
+</aside>
+<h3>바이트를 읽는 최소 지식</h3>
+<p>1바이트는 8비트입니다. 16진수 두 자리(예: <code>ff</code>)가 한 바이트입니다. <code>00</code>은 0, <code>ff</code>는 255입니다. 패킷 바이트 창의 문자가 점(.)으로 보인다고 손상은 아닙니다. 화면에 찍을 수 없는 바이너리일 수 있습니다.</p>
+<details>
+<summary>심화 · 캡슐화와 크기</summary>
+<div class="detail-body">
+<p>TCP payload 100바이트, 옵션 없는 TCP 헤더 20바이트, IPv4 헤더 20바이트라면 IP 전체 길이는 140바이트입니다. Ethernet 헤더 14바이트를 더하면 FCS를 제외한 프레임은 154바이트입니다. VLAN·옵션·패딩·캡처 드라이버의 FCS 포함 여부에 따라 달라집니다. 프레임 길이, IP 길이, TCP 데이터 길이는 같은 수치가 아닙니다.</p>
+</div>
+</details>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-13-2" data-key="12-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-13-concept-1">IP는 최종 목적지, MAC은 이번 구간의 수신자입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 외부 서버로 가는 패킷의 Ethernet 목적지 MAC은 보통?</legend>
+<label class="quiz-option">
+<input type="radio" name="q12-1" value="0">
+<span>외부 서버의 MAC</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q12-1" value="1">
+<span>현재 링크의 기본 게이트웨이 MAC</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q12-1" value="2">
+<span>DNS 이름</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-13-3" data-key="12-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-13-concept-2">데이터 길이와 전체 길이를 따로 계산합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. TCP payload가 100바이트이면 프레임 길이도 반드시 100바이트인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q12-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q12-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="12">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

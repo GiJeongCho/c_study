@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 26 · 수상한 패턴을 공격과 구별하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws26">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 05 · 보안 조사와 보고</p>
+  <div class="bignum">26</div>
+  <h1>수상한 패턴을 공격과 구별하기</h1>
+  <p class="lede">정상 설명과 악성 설명을 함께 세운다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws25.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s26-1">
+<span class="num">26-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>징후</dt>
+<dd>더 확인할 가치가 있는 모습</dd>
+</div>
+<div>
+<dt>가설</dt>
+<dd>관찰을 설명하는 후보</dd>
+</div>
+<div>
+<dt>추가 증거</dt>
+<dd>후보를 구별하는 다른 자료</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-26-concept-0">
+<h2 id="s26-2">
+<span class="num">26-2</span>쉽게 풀어 읽기</h2>
+<p>10초마다 연락하는 프로그램을 발견했습니다. 악성 연락일 수도 있지만 정상 상태 점검 프로그램도 그렇게 움직입니다.</p>
+<p>먼저 주기·대상·횟수를 적습니다. 그런 다음 정상 설명과 악성 설명을 하나씩 써 봅니다.</p>
+<p>어느 프로그램이 만들었는지, 승인된 업무인지, 다른 수상한 행동이 있는지 확인해야 판단이 강해집니다. IP 주소 하나로 사용자를 단정하지 않습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 28 · 같은 주기, 서로 다른 설명</div>
+<div class="diagram-scroll" tabindex="0" aria-label="같은 주기, 서로 다른 설명 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="fig-22-title fig-22-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-22-title">같은 주기, 서로 다른 설명</title>
+<desc id="fig-22-desc">규칙성은 패턴입니다. 악성 여부는 그 패턴을 만든 프로그램과 업무 목적 등의 추가 증거로 판단합니다.</desc>
+<defs>
+<marker id="fig-22-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="380" rx="12" fill="#fbfdfb"/>
+<text x="35" y="36" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">10초마다 같은 DNS 질의가 관측됐다면</text>
+<path d="M 65 100 L 655 100" fill="none" stroke="#56817d" stroke-width="2"/>
+<circle cx="65" cy="100" r="8" fill="#087c78"/>
+<text x="65" y="134" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">0초</text>
+<circle cx="183" cy="100" r="8" fill="#087c78"/>
+<text x="183" y="134" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">10초</text>
+<circle cx="301" cy="100" r="8" fill="#087c78"/>
+<text x="301" y="134" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">20초</text>
+<circle cx="419" cy="100" r="8" fill="#087c78"/>
+<text x="419" y="134" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">30초</text>
+<circle cx="537" cy="100" r="8" fill="#087c78"/>
+<text x="537" y="134" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">40초</text>
+<circle cx="655" cy="100" r="8" fill="#087c78"/>
+<text x="655" y="134" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">50초</text>
+<path d="M 360 156 L 195 208" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-22-arrow)"/>
+<path d="M 360 156 L 525 208" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-22-arrow)"/>
+<rect x="35" y="217" width="310" height="91" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="190" y="251" font-size="20" fill="#203e49" text-anchor="middle" font-weight="700">정상 가설</text>
+<text x="190" y="282" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">상태 점검 · 업데이트 에이전트</text>
+<rect x="375" y="217" width="310" height="91" rx="12" fill="#fff0dc" stroke="#d7b989"/>
+<text x="530" y="251" font-size="20" fill="#203e49" text-anchor="middle" font-weight="700">보안 가설</text>
+<text x="530" y="282" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">명령제어 통신의 일부 가능성</text>
+<text x="360" y="350" font-size="17" fill="#203e49" text-anchor="middle" font-weight="700">구별할 자료: 프로세스 · 배포 이력 · 목적지 · 로그</text>
+</svg>
+</div>
+<figcaption>규칙성은 패턴입니다. 악성 여부는 그 패턴을 만든 프로그램과 업무 목적 등의 추가 증거로 판단합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>파일 F의 일정한 DNS 질문은 주기성을 보여줍니다. 이 파일만으로 실제 악성코드 감염을 증명하지는 않습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 F에서 질문만 고릅니다.</li>
+<li>질문 사이 간격을 계산합니다.</li>
+<li>정상 가능성과 더 필요한 자료를 적습니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s26-3">
+<span class="num">26-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-26-1" data-key="25-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-26-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 정확히 10초마다 통신하면 악성으로 확정할 수 있나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q25-0" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q25-0" value="1">
+<span>아니요, 정상 점검일 수도 있다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="25">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-26-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>주기적이라는 사실과 악성이라는 판단을 분리합니다</h4>
+<p>비콘은 보안 문맥에서 주기적인 연락 패턴을 가리킬 때 쓰지만, 정상 상태 점검·업데이트·관리 에이전트도 주기적으로 통신합니다. 간격이 일정하다는 사실만으로 의도나 실행 파일을 알 수는 없습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>10초마다 health.agent.example을 묻는 파일 F는 일정한 패턴을 보여줍니다. 그 이름이 정상처럼 보여도 악성 아님을 보증하지 않고, 주기적이라고 악성이라고도 확정하지 않습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 프로세스·자산·배포 이력·목적지 관계·다른 행위를 합쳐 판단합니다.</p>
+<a class="concept-question" href="#question-26-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-26-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>IP 주소는 사람의 신분증이 아닙니다</h4>
+<p>한 IP를 여러 사람이 공유하는 NAT가 있을 수 있고, DHCP 주소는 시간이 지나 다른 장비에 할당될 수 있습니다. PCAP에는 주소가 있어도 그 순간 로그인한 사용자나 실행 프로세스가 항상 들어 있지는 않습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>오늘 10시에 .10을 쓴 단말과 내일 .10을 쓴 단말이 다를 수 있습니다. 사용자 연결에는 해당 시각의 임대·인증·단말 기록 등이 필요합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 시간과 타임존까지 맞추지 않으면 엉뚱한 사용자에게 행위를 연결할 수 있습니다.</p>
+<a class="concept-question" href="#question-26-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>보안 분석은 이상한 패킷에 이름을 붙이는 작업이 아닙니다. 정상 설명과 악성 설명을 함께 세우고, 어느 쪽을 지지하는 증거가 더 많은지 검증하는 작업입니다. 실습은 자신의 장비·허가된 환경·제공된 합성 파일에서 수행합니다.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>징후</th>
+<th>보안 가설</th>
+<th>정상 대안</th>
+<th>추가 자료</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>다수 IP/포트로 SYN</td>
+<td>서비스 탐색</td>
+<td>자산 점검·모니터링</td>
+<td>점검 일정·프로세스·접속 결과</td>
+</tr>
+<tr>
+<td>주기적 외부 통신</td>
+<td>명령제어 비콘</td>
+<td>업데이트·상태 점검</td>
+<td>프로세스 트리·설치 이력·DNS</td>
+</tr>
+<tr>
+<td>긴 DNS 이름·다수 질의</td>
+<td>DNS 기반 전송 의심</td>
+<td>CDN·추적 식별자·보안 제품</td>
+<td>질의 분포·응답·앱 소유자</td>
+</tr>
+<tr>
+<td>한 IP의 MAC 변경</td>
+<td>ARP 위조 의심</td>
+<td>HA 전환·주소 재할당</td>
+<td>스위치 포트·자산·임대 기록</td>
+</tr>
+<tr>
+<td>인증 실패 반복</td>
+<td>계정 공격 의심</td>
+<td>저장된 비밀번호 오류</td>
+<td>인증 로그·사용자 확인</td>
+</tr>
+<tr>
+<td>대량 외부 송신</td>
+<td>데이터 반출 의심</td>
+<td>백업·클라우드 동기화</td>
+<td>파일/프로세스 로그·승인 이력</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>분석 노트의 네 줄</h3>
+<div class="codebox">
+<div class="codehead">
+<span>보고서 문장 예시</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>관찰: 10초 간격 DNS 질의가 6회 보임 (#1,3,5,7,9,11).
+가설 A: 정상 상태 점검 프로그램.
+가설 B: 주기적 명령제어 통신의 일부.
+다음 검증: 같은 시각의 단말 프로세스·DNS 로그, 서비스 목록, 목적지 소유 관계.</code>
+</pre>
+</div>
+<aside class="box tip">
+<strong>IP 평판은 결론이 아닙니다</strong>
+<p>공유 호스팅·CDN·주소 재할당 때문에 IP 평판과 해당 시점의 행위는 다를 수 있습니다. IOC 일치와 실제 침해 성공을 구분하세요. 악성으로 의심되는 파일을 Export Objects로 추출했다면 실행하지 않고 격리된 분석 절차를 따릅니다.</p>
+</aside>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>비콘 의심을 과장 없이 보고하기</h3>
+<p>
+<b>준비</b> · 파일 F</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>관찰 문장은 개수·주기·이름·시각처럼 확인된 값을 씁니다. 악성 여부는 생성 프로세스·업무 목적·배포 이력·다른 행위를 더 봐야 합니다. 제목도 “감염 확정”보다 “주기적 DNS 질의 관측, 생성 프로세스 확인 필요”처럼 증거 수준에 맞추어 씁니다.</p>
+</aside>
+<ol>
+<li>주기·이름·응답 IP·질의 수를 추출합니다.</li>
+<li>정상 설명 두 가지와 악성 설명 한 가지를 적습니다.</li>
+<li>PCAP만으로 모르는 정보를 세 가지 적습니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>주기성은 확인되지만 악성 여부·실행 프로세스·사용자·내용 유출은 확정되지 않습니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 결론부터 정하지 말고 대안 가설을 먼저 적습니다.</p>
+<p>
+<b>생각할 문제</b> · “악성코드 감염 확정” 대신 어떤 제목이 좋을까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>“10초 주기 DNS 질의 관측 — 생성 프로세스 및 업무 목적 확인 필요”처럼 관측과 남은 검증을 분리합니다.</p>
+</div>
+</details>
+</section>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-26-2" data-key="25-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-26-concept-1">주기적이라는 사실과 악성이라는 판단을 분리합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 정확한 10초 주기만으로 악성 비콘을 확정할 수 있는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q25-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q25-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-26-3" data-key="25-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-26-concept-2">IP 주소는 사람의 신분증이 아닙니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. PCAP에서 사용자 신원을 항상 알 수 있는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q25-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q25-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="25">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

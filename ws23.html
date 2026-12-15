@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 23 · 큰 파일은 전체 모습부터 보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws23">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 04 · 장애 원인 좁히기</p>
+  <div class="bignum">23</div>
+  <h1>큰 파일은 전체 모습부터 보기</h1>
+  <p class="lede">많은 대화 중 조사할 하나를 고른다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws22.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s23-1">
+<span class="num">23-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>Endpoints</dt>
+<dd>참여한 주소 목록</dd>
+</div>
+<div>
+<dt>Conversations</dt>
+<dd>두 상대 사이의 대화 목록</dd>
+</div>
+<div>
+<dt>그래프</dt>
+<dd>시간별 변화를 그림으로 나타낸 것</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-23-concept-0">
+<h2 id="s23-2">
+<span class="num">23-2</span>쉽게 풀어 읽기</h2>
+<p>수만 줄을 처음부터 읽으면 길을 잃습니다. 먼저 누가 참여했고 어느 대화의 양이 큰지 봅니다. 그다음 조사할 대화를 하나 고릅니다.</p>
+<p>보낸 양과 받은 양을 나누어 보세요. 파일 다운로드와 업로드는 방향이 다릅니다.</p>
+<p>양이 크다는 사실만으로 유출은 아닙니다. 백업·업데이트·영상도 많은 데이터를 보낼 수 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 25 · 양과 방향은 단서이지 의도가 아니다</div>
+<div class="diagram-scroll" tabindex="0" aria-label="양과 방향은 단서이지 의도가 아니다 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 410" role="img" aria-labelledby="fig-19-title fig-19-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-19-title">양과 방향은 단서이지 의도가 아니다</title>
+<desc id="fig-19-desc">5MB와 1MB는 개념 설명용 값입니다. 대량 송신은 백업·동기화일 수도 있어 양만으로 유출을 단정하지 않습니다.</desc>
+<defs>
+<marker id="fig-19-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="410" rx="12" fill="#fbfdfb"/>
+<text x="35" y="34" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">같은 대화라도 방향과 단위를 먼저 확인</text>
+<text x="35" y="87" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">A → B</text>
+<rect x="135" y="62" width="500" height="35" rx="4" fill="#7aa99a" stroke="#7aa99a"/>
+<text x="650" y="86" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">5MB</text>
+<text x="35" y="146" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">B → A</text>
+<rect x="135" y="121" width="100" height="35" rx="4" fill="#aabfc9" stroke="#aabfc9"/>
+<text x="250" y="145" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">1MB</text>
+<text x="35" y="205" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">I/O Graphs 비교 조건</text>
+<rect x="35" y="225" width="310" height="48" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="190" y="256" font-size="18" fill="#203e49" text-anchor="middle" font-weight="400">동일한 시간 구간</text>
+<rect x="380" y="225" width="310" height="48" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="535" y="256" font-size="18" fill="#203e49" text-anchor="middle" font-weight="400">동일한 단위</text>
+<rect x="35" y="290" width="310" height="48" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="190" y="321" font-size="18" fill="#203e49" text-anchor="middle" font-weight="400">동일한 필터</text>
+<rect x="380" y="290" width="310" height="48" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="535" y="321" font-size="18" fill="#203e49" text-anchor="middle" font-weight="400">동일한 방향</text>
+<text x="360" y="385" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">많이 보냈다 → 업무 목적과 프로세스를 더 확인</text>
+</svg>
+</div>
+<figcaption>5MB와 1MB는 개념 설명용 값입니다. 대량 송신은 백업·동기화일 수도 있어 양만으로 유출을 단정하지 않습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>A→B 5MB, B→A 1MB라면 A가 더 많이 보냈다는 것은 알 수 있습니다. 무엇을 왜 보냈는지는 추가로 확인해야 합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>Statistics → Conversations를 엽니다.</li>
+<li>보내는 방향과 받는 방향의 양을 비교합니다.</li>
+<li>관심 대화 하나를 골라 전체 흐름으로 들어갑니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s23-3">
+<span class="num">23-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-23-1" data-key="22-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-23-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 가장 많은 데이터를 보낸 대화는 반드시 유출인가요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q22-0" value="0">
+<span>반드시 그렇다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q22-0" value="1">
+<span>정상 업무일 수도 있다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="22">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-23-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>대화량이 큰 이유는 정상과 비정상 모두 있습니다</h4>
+<p>Conversations의 바이트 수는 관측한 통신량을 보여줍니다. 백업·영상·배포·클라우드 동기화도 많은 데이터를 보냅니다. 누가 어떤 프로세스로 어떤 데이터를 보냈는지 확인해야 유출 여부를 판단할 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>A→B 5MB와 B→A 1MB라면 방향 차이는 사실이지만, “5MB의 기밀을 훔쳤다”는 주장은 이 숫자만으로 성립하지 않습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 동일한 시간 범위와 수집 지점에서 정상 기준선과 비교합니다.</p>
+<a class="concept-question" href="#question-23-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-23-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>그래프는 설정까지 맞춰 비교합니다</h4>
+<p>1초마다 세는 패킷 수와 10초마다 세는 바이트 수는 다른 지표입니다. 필터·방향·집계 간격·단위를 맞추고 Limit to display filter 적용 여부를 적어야 변화가 실제 트래픽 때문인지 설정 때문인지 구분할 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>1초에 100패킷인 흐름을 10초 구간으로 모으면 약 1000패킷으로 보일 수 있습니다. 그 자체가 10배 폭증은 아닙니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 초당 비트와 초당 바이트는 8배 차이입니다. 축 이름을 생략하지 마세요.</p>
+<a class="concept-question" href="#question-23-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>큰 파일은 첫 줄부터 읽지 않습니다. 먼저 전체 규모와 프로토콜 분포를 보고, 중요한 대화를 고른 다음 한 흐름을 깊게 읽습니다. 통계에서 이상 후보를 찾고 개별 패킷으로 검증하는 순서입니다.</p>
+<ol>
+<li>Statistics → Capture File Properties에서 기간·패킷 수·인터페이스·드롭 정보를 기록합니다.</li>
+<li>Protocol Hierarchy로 계층별 분포를 봅니다. 계층은 중첩되므로 비율을 단순 합산하지 않습니다.</li>
+<li>Endpoints로 어떤 호스트가 참여했는지 봅니다. 이름 해석 대신 원래 IP도 기록합니다.</li>
+<li>Conversations에서 IPv4/TCP/UDP별 송수신량·기간을 정렬합니다. Bytes A→B와 B→A를 구분합니다.</li>
+<li>I/O Graphs에서 1초 간격 등 고정 구간으로 패킷 수·바이트 변화를 비교합니다.</li>
+<li>후보 대화에 필터를 적용하고 Follow Stream·Flow Graph·TCP Stream Graphs로 들어갑니다.</li>
+</ol>
+<aside class="box tip">
+<strong>통계의 조건도 증거입니다</strong>
+<p>Limit to display filter 적용 여부, 시간 간격, 단위(패킷/초·바이트/초·비트/초), 방향, 캡처 기간을 함께 적으세요. 같은 그래프처럼 보여도 설정이 다르면 비교할 수 없습니다.</p>
+</aside>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>주기적 트래픽 찾기</h3>
+<p>
+<b>준비</b> · 파일 F: 06-periodic-dns.pcap</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>질의만 골라야 요청 간 주기를 잴 수 있습니다. 응답을 섞으면 짧은 요청-응답 간격과 긴 다음 질의 간격이 번갈아 보입니다. 규칙적인 질의는 정상 상태 점검에서도 발생하므로 주기성만으로 악성 비콘을 확정하지 않습니다.</p>
+</aside>
+<ol>
+<li>dns.flags.response == 0을 적용합니다.</li>
+<li>질의 시각을 순서대로 적고 간격을 계산합니다.</li>
+<li>I/O Graphs에서 1초 구간으로 분포를 봅니다.</li>
+<li>질의 이름과 응답 결과를 대조합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>질의는 0, 10, 20, 30, 40, 50초에 나타납니다. 모두 같은 이름입니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 50초 동안 12패킷뿐이므로 그래프가 듬성듬성 보이는 것이 정상입니다.</p>
+<p>
+<b>생각할 문제</b> · 10초 주기면 악성 비콘이라고 확정할 수 있을까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. 정상 상태 점검도 같은 패턴을 만듭니다. 프로세스·서비스 목록·목적지 소유자·배포 기록·다른 행위를 결합해야 합니다.</p>
+</div>
+</details>
+</section>
+<p class="source">공식 참고 · <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChStatConversations" target="_blank" rel="noopener noreferrer">Conversations 사용법 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-23-2" data-key="22-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-23-concept-1">대화량이 큰 이유는 정상과 비정상 모두 있습니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 대화 바이트 수가 가장 크면 유출인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q22-1" value="0">
+<span>항상 그렇다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q22-1" value="1">
+<span>백업·배포 등 정상 이유도 확인해야 한다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-23-3" data-key="22-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-23-concept-2">그래프는 설정까지 맞춰 비교합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. I/O Graphs 비교에 필요한 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q22-2" value="0">
+<span>색깔만 같으면 충분</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q22-2" value="1">
+<span>시간 구간·단위·필터·방향 일치</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="22">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

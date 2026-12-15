@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 30 · 전문가 실험 1 · 빠진 바이트 구간 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws30">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 06 · 전문가 분석 실험</p>
+  <div class="bignum">30</div>
+  <h1>전문가 실험 1 · 빠진 바이트 구간 찾기</h1>
+  <p class="lede">ACK와 SACK를 이용해 받은 범위와 빈 범위를 구분한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws29.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s30-1">
+<span class="num">30-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>누적 ACK</dt>
+<dd>끊김 없이 받은 구간 다음의 기대 번호</dd>
+</div>
+<div>
+<dt>SACK</dt>
+<dd>누적 ACK 뒤에서 별도로 받은 구간을 알리는 옵션</dd>
+</div>
+<div>
+<dt>구간 [a,b)</dt>
+<dd>a부터 b 직전까지. 길이는 b−a</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-30-concept-0">
+<h2 id="s30-2">
+<span class="num">30-2</span>쉽게 풀어 읽기</h2>
+<p>이제 “재전송이 있다”에서 멈추지 않고 어떤 바이트 범위가 비었는지 계산합니다. 1~1000을 연속해서 받고 1001~2000은 아직 못 받았지만 2001~3000을 받은 상황을 생각하세요.</p>
+<p>연속 구간은 여전히 1000에서 끊기므로 누적 ACK는 1001입니다. SACK 블록 [2001,3001)은 뒤의 2001~3000을 받았다는 별도 정보입니다. SACK의 오른쪽 끝은 포함하지 않습니다.</p>
+<p>이후 빠진 1001~2000을 받으면 3000까지 이어져 다음 ACK는 3001이 될 수 있습니다. SACK 사용은 연결 설정과 실제 옵션 존재를 확인하며, 관측 누락을 실제 네트워크 손실로 단정하지 않습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 32 · 빈 구간과 받은 구간을 나눠 읽기</div>
+<div class="diagram-scroll" tabindex="0" aria-label="빈 구간과 받은 구간을 나눠 읽기 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 286" role="img" aria-labelledby="fig-37-title fig-37-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-37-title">빈 구간과 받은 구간을 나눠 읽기</title>
+<desc id="fig-37-desc">숫자는 교육용 시나리오입니다. 실제 파일에서는 TCP 옵션과 양방향 흐름을 확인합니다.</desc>
+<defs>
+<marker id="fig-37-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="286" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">1~1000 수신</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">누적 ACK = 1001</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-37-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">2001~3000도 수신</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">SACK = [2001,3001), 가운데는 아직 비어 있음</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-37-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">1001~2000 도착</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">연속 구간이 이어지면 ACK = 3001</text>
+</svg>
+</div>
+<figcaption>숫자는 교육용 시나리오입니다. 실제 파일에서는 TCP 옵션과 양방향 흐름을 확인합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>연습: ACK=501, SACK=[1001,1501). 누적 확인 뒤 빈 구간은 [501,1001), 길이 500바이트입니다. 별도로 받은 구간은 1001~1500입니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>아래 표에서 연속 수신과 뒤늦게 받은 구간을 색으로 나눕니다.</li>
+<li>부족한 시작·끝·길이를 계산합니다.</li>
+<li>어떤 추가 자료로 손실과 수집 누락을 구별할지 적습니다.</li>
+</ol>
+</section>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>수신 바이트</th>
+<th>누적 ACK</th>
+<th>별도 수신 정보</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1~1000</td>
+<td>1001</td>
+<td>없음</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2001~3000</td>
+<td>1001</td>
+<td>SACK [2001,3001)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1001~2000</td>
+<td>3001</td>
+<td>연속 구간으로 합쳐짐</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>제출물과 통과 기준</h3>
+<p>빈 구간·길이·누적 ACK·SACK의 역할을 정확히 적고, 캡처 누락이라는 대안을 제시하면 통과입니다. “SACK=재전송 명령”이라고 쓰면 다시 학습합니다.</p>
+<p class="source">공식 참고 · <a href="https://www.rfc-editor.org/rfc/rfc2018.html" target="_blank" rel="noopener noreferrer">TCP SACK 규격 ↗</a>
+</p>
+<section class="quiz">
+<h2 id="s30-3">
+<span class="num">30-3</span>계산과 원리를 확인해 보세요</h2>
+<div class="quiz-card" id="question-30-1" data-key="29-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-30-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. ACK=1001, SACK=[2001,3001)이면 아직 누적 확인되지 않은 빈 구간은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q29-0" value="0">
+<span>1001~2000</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q29-0" value="1">
+<span>2001~3000</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q29-0" value="2">
+<span>3001~4000</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-30-2" data-key="29-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-30-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. SACK [2001,3001)의 길이는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q29-1" value="0">
+<span>1000바이트</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q29-1" value="1">
+<span>1001바이트</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="29">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

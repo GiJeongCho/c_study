@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 08 · 화면의 세 칸만 알아보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws08">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 02 · 화면과 첫 캡처</p>
+  <div class="bignum">08</div>
+  <h1>화면의 세 칸만 알아보기</h1>
+  <p class="lede">목록에서 고른 한 줄을 자세히 펼쳐 읽는다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws07.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s08-1">
+<span class="num">08-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>캡처</dt>
+<dd>지나가는 메시지를 기록하는 일</dd>
+</div>
+<div>
+<dt>파일 열기</dt>
+<dd>이미 기록한 메시지를 읽는 일</dd>
+</div>
+<div>
+<dt>상세 창</dt>
+<dd>선택한 메시지를 펼쳐 보여주는 곳</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-8-concept-0">
+<h2 id="s08-2">
+<span class="num">08-2</span>쉽게 풀어 읽기</h2>
+<p>와이어샤크는 컴퓨터 대화를 보여주는 도구입니다. 처음부터 실시간 기록을 시작할 필요는 없습니다. 준비된 연습 파일을 열면 누구나 같은 장면부터 볼 수 있습니다.</p>
+<p>위쪽은 대화 목록입니다. 한 줄을 누르면 가운데에는 그 줄의 자세한 내용, 아래에는 실제 기록된 숫자가 나옵니다. 처음에는 위와 가운데만 봐도 됩니다.</p>
+<p>아래 그림은 실제 프로그램을 그대로 찍은 사진이 아니라 세 영역의 역할을 설명하는 모식도입니다. 설치와 파일 열기 순서는 “실무로 더 깊게”에 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 08 · 세 창을 함께 읽는 방법</div>
+<div class="diagram-scroll" tabindex="0" aria-label="세 창을 함께 읽는 방법 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" role="img" aria-labelledby="fig-3-title fig-3-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-3-title">세 창을 함께 읽는 방법</title>
+<desc id="fig-3-desc">목록에서 고른 한 패킷의 의미를 상세 트리로 읽고, 대응하는 원시 바이트를 확인합니다.</desc>
+<defs>
+<marker id="fig-3-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="440" rx="12" fill="#fbfdfb"/>
+<rect x="25" y="22" width="670" height="400" rx="12" fill="#fff" stroke="#b7cbd0"/>
+<rect x="25" y="22" width="670" height="40" rx="0" fill="#e7efed" stroke="#b7cbd0"/>
+<text x="42" y="48" font-size="15" fill="#203e49" text-anchor="start" font-weight="700">교육용 화면 모식도 · 실제 Wireshark 스크린샷 아님</text>
+<rect x="42" y="78" width="636" height="38" rx="5" fill="#e9f5eb" stroke="#9ac0a5"/>
+<text x="56" y="103" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">표시 필터:  icmp</text>
+<rect x="42" y="132" width="636" height="95" rx="5" fill="#eff4f8" stroke="#c3d0d8"/>
+<text x="55" y="157" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">① 목록 · 어떤 패킷을 볼까?</text>
+<text x="55" y="185" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">#3   0.100   192.0.2.10 → 192.0.2.1   Echo Request</text>
+<text x="55" y="210" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">#4   0.120   192.0.2.1 → 192.0.2.10   Echo Reply</text>
+<rect x="42" y="243" width="636" height="80" rx="5" fill="#eaf4ed" stroke="#b9d2bf"/>
+<text x="55" y="269" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">② 상세 트리 · 필드의 뜻 읽기</text>
+<text x="55" y="298" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">Internet Control Message Protocol → Type: 8</text>
+<rect x="42" y="339" width="636" height="65" rx="5" fill="#fff3df" stroke="#d9c69c"/>
+<text x="55" y="365" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">③ 원시 바이트 · 실제 기록과 연결</text>
+<text x="55" y="390" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">08 00 …   ← Type 값 8은 첫 바이트 08에 대응</text>
+</svg>
+</div>
+<figcaption>목록에서 고른 한 패킷의 의미를 상세 트리로 읽고, 대응하는 원시 바이트를 확인합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>파일 A의 3번 줄을 누르면 질문을, 4번 줄을 누르면 그 답을 봅니다. 다른 줄을 눌렀다고 원래 파일의 내용이 바뀌지는 않습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>실습실에서 A 파일을 받아 File → Open으로 엽니다.</li>
+<li>목록의 3번 줄을 한 번 누릅니다.</li>
+<li>가운데 항목의 왼쪽 펼침 표시를 눌러 봅니다.</li>
+</ol>
+</section>
+<aside class="box tip">
+<strong>A 파일은 어디에 있나요?</strong>
+<p>
+<a class="course-jump" href="ws34.html">실습실의 파일 다운로드</a>에서 A를 받은 뒤 이 단원으로 돌아오세요. Wireshark 설치가 필요하면 아래 “실무로 더 깊게”의 설치 순서를 먼저 읽습니다.</p>
+</aside>
+<section class="quiz">
+<h2 id="s08-3">
+<span class="num">08-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-8-1" data-key="7-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-8-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 준비된 대화를 읽으려면 어떤 작업부터 하면 되나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q7-0" value="0">
+<span>새 캡처를 반드시 시작한다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q7-0" value="1">
+<span>File → Open으로 연습 파일을 연다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="7">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-8-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>파일 열기와 실시간 캡처는 별개입니다</h4>
+<p>실시간 캡처는 지금 인터페이스를 지나는 데이터를 새로 기록하는 작업입니다. File → Open은 이미 기록된 파일을 읽는 작업입니다. 파일 실습을 시작할 때는 새 캡처 버튼을 누를 필요가 없습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>카메라로 새 영상을 촬영하는 일과 저장된 영상을 재생하는 일이 다른 것처럼, PCAP 열기는 재생에 해당합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 파일을 읽을 수 있다는 사실이 라이브 캡처 권한도 있다는 뜻은 아닙니다.</p>
+<a class="concept-question" href="#question-8-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-8-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>상세 필드와 원시 바이트를 연결합니다</h4>
+<p>디섹터는 바이트를 프로토콜 규칙에 따라 해석하는 프로그램입니다. 상세 창의 ICMP Type: 8은 원시 데이터의 값 08을 의미 있게 읽은 결과입니다. 상세 필드를 클릭해 어느 바이트를 가리키는지 확인하면 해석의 근거를 볼 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>Protocol 열이 ICMP라고 표시되어도 상세 트리에는 Ethernet과 IP가 함께 있습니다. 하나의 행은 여러 계층을 포함합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 목록의 Protocol 열만으로 전체 계층이나 모든 메시지 내용을 알 수는 없습니다.</p>
+<a class="concept-question" href="#question-8-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<ol>
+<li>공식 다운로드 페이지에서 운영체제와 CPU에 맞는 설치 파일을 받습니다. 출처 불명의 재배포 파일은 쓰지 않습니다.</li>
+<li>Windows 설치 과정에서 캡처 드라이버인 Npcap 설치 안내를 확인합니다. 기존 조직 정책이 있다면 그 구성을 따릅니다.</li>
+<li>Wireshark를 실행하고 Help → About Wireshark에서 버전을 기록합니다.</li>
+<li>시작 화면의 인터페이스 목록을 확인합니다. 인터넷이 되는 Ethernet 또는 Wi-Fi의 작은 그래프가 움직이는지 봅니다.</li>
+<li>우선 파일 실습부터 하고 싶다면 File → Open으로 교안의 PCAP을 엽니다. 파일 읽기는 실시간 캡처 권한과 별개입니다.</li>
+</ol>
+<h3>화면의 세 칸</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>위치</th>
+<th>무엇을 보여주나</th>
+<th>첫 번째 행동</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>위 · Packet List</td>
+<td>여러 패킷의 목록</td>
+<td>한 행을 클릭한다.</td>
+</tr>
+<tr>
+<td>가운데 · Packet Details</td>
+<td>선택한 패킷을 계층별로 해석</td>
+<td>Internet Protocol과 TCP 등을 펼친다.</td>
+</tr>
+<tr>
+<td>아래 · Packet Bytes</td>
+<td>실제 기록된 바이트</td>
+<td>가운데 필드를 선택하면 대응 바이트를 확인한다.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="box tip">
+<strong>관리자 실행은 만능 해결책이 아닙니다</strong>
+<p>캡처 권한은 Npcap 설치 옵션과 조직 정책에 영향을 받습니다. 인터페이스가 안 보이면 드라이버·권한·어댑터 상태를 구분해서 확인하세요. 불필요하게 모든 작업을 관리자 권한으로 수행하지 않습니다.</p>
+</aside>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>새 캡처 없이 첫 파일 읽기</h3>
+<p>
+<b>준비</b> · 34장 실습실에서 A 파일을 내려받습니다. Wireshark 설치는 필요합니다.</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>목록의 한 행은 한 프레임입니다. 그 안에는 Ethernet → IP → ICMP처럼 여러 계층이 들어 있습니다. Protocol 열은 대표 해석 하나를 요약하므로 상세 트리의 왼쪽 펼침 표시를 눌러 포함된 계층을 확인합니다. 상세 필드를 클릭하면 아래 바이트 창에서 대응 범위를 볼 수 있습니다.</p>
+</aside>
+<ol>
+<li>File → Open에서 01-arp-icmp.pcap을 엽니다.</li>
+<li>첫 패킷을 클릭하고 Ethernet II와 Address Resolution Protocol을 펼칩니다.</li>
+<li>네 번째 패킷에서 Internet Control Message Protocol을 펼칩니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>첫 패킷은 ARP 요청, 네 번째 패킷은 ICMP Echo Reply입니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 패킷 파일 대신 HTML을 연 것이 아닌지 확인합니다. 세부 창이 숨겨졌으면 View 메뉴의 표시 항목을 확인합니다.</p>
+<p>
+<b>생각할 문제</b> · 패킷 목록에서 Protocol 열만 보고 전체 계층을 알 수 있을까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아니요. Protocol 열은 대표적인 해석 결과입니다. 상세 트리에서 Ethernet → IPv4 → ICMP 같은 포함 관계를 읽어야 합니다.</p>
+</div>
+</details>
+</section>
+<p class="source">공식 참고 · <a href="https://npcap.com/guide/npcap-users-guide.html" target="_blank" rel="noopener noreferrer">Npcap 설치·권한 안내 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-8-2" data-key="7-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-8-concept-1">파일 열기와 실시간 캡처는 별개입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 기록된 PCAP을 읽으려면 항상 실시간 캡처를 시작해야 하는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q7-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q7-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-8-3" data-key="7-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-8-concept-2">상세 필드와 원시 바이트를 연결합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 원시 바이트와 해석된 필드를 함께 확인하는 이유는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q7-2" value="0">
+<span>색을 바꾸기 위해</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q7-2" value="1">
+<span>해석 결과가 어떤 바이트에 대응하는지 확인하기 위해</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="7">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

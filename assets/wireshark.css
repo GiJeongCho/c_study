@@ -1,0 +1,45 @@
+.sidebar input, .content input[type=search], .content textarea {
+  width:100%; padding:10px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--rule); border-radius:8px; font:inherit;
+}
+.content button {
+  background:var(--accent); color:var(--accent-ink); padding:8px 13px;
+  border:0; border-radius:7px; font:inherit; cursor:pointer;
+}
+.content button.secondary { background:var(--accent-soft); color:var(--ink) }
+.content .new-words dl>div { display:flex; flex-wrap:wrap; gap:8px 20px; padding:12px; border-bottom:1px solid var(--rule) }
+.new-words dt { min-width:110px; font-weight:700; color:var(--accent) }
+.new-words dd { margin:0; flex:1 1 210px }
+.teaching-figure, .quiz-card, .download-card, .concept-card, .sim-detail, .lab, .advanced-section {
+  margin:24px 0; padding:clamp(12px,2vw,22px); border:1px solid var(--rule);
+  background:var(--surface); border-radius:10px;
+}
+.diagram-scroll,.table-wrap,.codebox pre { overflow-x:auto }
+.diagram-scroll svg { display:block; width:100%; min-width:580px }
+.figure-label,.content summary,.content legend { font-weight:700 }
+.content summary { cursor:pointer; padding:10px 0; color:var(--accent) }
+.content summary small, .content .muted, .content .source, .content figcaption, .prerequisite, .quiz-prerequisite {
+  display:block; color:var(--muted); font-size:var(--fs-1); margin:10px 0;
+}
+.content fieldset { min-width:0; padding:0; margin:0; border:0 }
+.quiz-option,.complete-label,.deep-progress { display:flex; align-items:baseline; gap:10px; padding:12px; cursor:pointer }
+.quiz-option { margin:10px 0; background:var(--bg); border-radius:8px }
+.content input { accent-color:var(--accent) }
+.content .quiz-feedback.visible { padding:12px; margin-top:12px; background:var(--fix-bg); color:var(--fix) }
+.content .quiz-feedback.incorrect { background:var(--warn-bg); color:var(--warn) }
+.codebox { margin:20px 0; background:var(--code-bg); color:var(--code-fg); border-radius:10px; overflow:hidden }
+.codehead,.actions,.sim-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px }
+.codehead { justify-content:space-between; font-size:var(--fs-0) }
+.content .codebox pre { padding:15px; margin:0 }
+.content .codebox pre code { background:transparent; color:inherit; padding:0 }
+.download-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:12px }
+.download-card small,.sim-detail pre { display:block; overflow-wrap:anywhere; white-space:pre-wrap }
+.content .download-card h4,.content .box h3 {margin-top:4px}
+.sim-table tr.selected { background:var(--accent-soft) }
+.content .table-wrap { margin:20px 0 }
+.content .table-wrap table { width:100%; min-width:400px; border-collapse:collapse }
+.content td,.content th { padding:10px; border-bottom:1px solid var(--rule); text-align:left }
+.sequence,.layers,.worked-example { background:var(--accent-soft); padding:16px; border-radius:10px; margin:20px 0 }
+.layers small { display:block }
+#toast:not(:empty) { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--code-bg); color:var(--code-fg); padding:12px; border-radius:8px; z-index:10 }
+@media print { .diagram-scroll svg {min-width:0} .content button {display:none} }

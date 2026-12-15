@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 24 · 접속이 안 될 때 어디부터 볼까요?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws24">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 04 · 장애 원인 좁히기</p>
+  <div class="bignum">24</div>
+  <h1>접속이 안 될 때 어디부터 볼까요?</h1>
+  <p class="lede">답이 없는 경우와 거절한 답이 있는 경우를 구별한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws23.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s24-1">
+<span class="num">24-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>연결 시도</dt>
+<dd>상대와 대화를 시작하려는 요청</dd>
+</div>
+<div>
+<dt>미응답</dt>
+<dd>관찰 범위에서 답을 못 본 상태</dd>
+</div>
+<div>
+<dt>RST</dt>
+<dd>연결을 거절하거나 강제로 끝내는 신호</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-24-concept-0">
+<h2 id="s24-2">
+<span class="num">24-2</span>쉽게 풀어 읽기</h2>
+<p>문 앞에서 불렀는데 아무 소리가 없는 경우와 “지금 받을 수 없다”는 답이 온 경우는 다릅니다. 연결 문제도 이렇게 나누어 봅니다.</p>
+<p>SYN만 반복되고 답이 안 보이면 먼저 미응답이라고 기록합니다. 서버 중지나 차단 같은 원인은 아직 후보입니다.</p>
+<p>SYN 뒤 RST/ACK가 보이면 거절·종료 응답을 관측한 것입니다. 다만 그 응답을 서버가 직접 만들었는지 중간 장비가 만들었는지는 더 확인할 수 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 26 · 장애를 좁히는 여섯 질문</div>
+<div class="diagram-scroll" tabindex="0" aria-label="장애를 좁히는 여섯 질문 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 532" role="img" aria-labelledby="fig-20-title fig-20-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-20-title">장애를 좁히는 여섯 질문</title>
+<desc id="fig-20-desc">위 단계의 관찰이 부족하면 아래 단계의 원인을 확정하지 않습니다. 단계마다 통과 증거와 미확인 조건을 적습니다.</desc>
+<defs>
+<marker id="fig-20-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="532" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">수집이 맞나?</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">인터페이스 · 시각 · 양방향 · 누락</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-20-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">이름을 얻었나?</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">DNS 또는 캐시 · 암호화된 질의</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-20-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">다음 홉으로 보냈나?</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">ARP/NDP · 라우팅 · ICMP</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-20-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">연결이 성립했나?</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">SYN → SYN/ACK → ACK 또는 RST</text>
+<path d="M 360 334 L 360 349" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-20-arrow)"/>
+<rect x="40" y="352" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="379" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">05</text>
+<text x="110" y="380" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">암호화 협상은 진행되나?</text>
+<text x="110" y="403" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">TLS 진행과 오류 · 관련 로그</text>
+<path d="M 360 416 L 360 431" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-20-arrow)"/>
+<rect x="40" y="434" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="461" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">06</text>
+<text x="110" y="462" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">업무 응답은 정상인가?</text>
+<text x="110" y="485" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">상태 코드 · 내용 · 앱 로그</text>
+</svg>
+</div>
+<figcaption>위 단계의 관찰이 부족하면 아래 단계의 원인을 확정하지 않습니다. 단계마다 통과 증거와 미확인 조건을 적습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>파일 E에서 .20에는 요청만, .30에는 요청 후 RST/ACK가 있습니다. 두 대상을 같은 “접속 불가” 한 줄로 끝내지 않습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 E에서 각 대상 주소를 찾습니다.</li>
+<li>SYN 필터만 보지 말고 양방향 전체로 돌아갑니다.</li>
+<li>응답 미관측과 거절 응답 관측을 나누어 적습니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s24-3">
+<span class="num">24-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-24-1" data-key="23-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-24-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. SYN만 보였을 때 정확한 첫 문장은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q23-0" value="0">
+<span>서버 전원이 확실히 꺼졌다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q23-0" value="1">
+<span>이 기록에서는 연결 응답을 못 찾았다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="23">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-24-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>미응답은 원인이 아니라 관측 상태입니다</h4>
+<p>SYN은 연결 시작 요청입니다. 같은 연결의 SYN만 여러 번 보이고 SYN/ACK나 RST가 보이지 않는다면 관측 기간에 응답을 확인하지 못한 것입니다. 서버 중지·중간 정책·역방향 경로·수집 누락은 아직 후보입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>파일 E의 .20 대상에는 0·1·3초 SYN이 있습니다. “서버 다운” 대신 “해당 지점에서 응답 미관측”이라고 먼저 기록합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 원인 하나로 확정하려면 그 원인과 다른 후보를 구별하는 자료가 필요합니다.</p>
+<a class="concept-question" href="#question-24-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-24-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>RST의 방향과 연결 단계를 먼저 읽습니다</h4>
+<p>RST는 연결 거절·강제 종료를 나타내는 단서입니다. 첫 SYN 직후인지 데이터 교환 중인지, 누가 보낸 것으로 보이는지, 방화벽이 대신 만들 수 있는지 확인합니다. IP 출발 주소만으로 실제 생성 장비를 항상 확정할 수는 없습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>파일 E의 .30 대상에는 SYN 다음 20ms에 RST/ACK가 기록됩니다. 이것은 응답 미관측인 .20과 다른 현상입니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · “RST=공격”도 “RST=그 서버의 앱이 직접 거절”도 추가 근거 없이 단정하지 않습니다.</p>
+<a class="concept-question" href="#question-24-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>질문</th>
+<th>관찰</th>
+<th>다음 확인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 수집</td>
+<td>올바른 지점·시간인가?</td>
+<td>인터페이스·양방향·드롭</td>
+<td>재현 시간과 캡처를 맞춤</td>
+</tr>
+<tr>
+<td>2. 이름</td>
+<td>주소를 얻었나?</td>
+<td>DNS 응답·캐시·DoH</td>
+<td>DNS/단말 로그</td>
+</tr>
+<tr>
+<td>3. 이웃·경로</td>
+<td>다음 홉으로 보냈나?</td>
+<td>ARP/NDP·라우팅·ICMP</td>
+<td>게이트웨이·경로 설정</td>
+</tr>
+<tr>
+<td>4. 전송</td>
+<td>연결이 성립했나?</td>
+<td>SYN→SYN/ACK→ACK</td>
+<td>서버·방화벽 양측 캡처</td>
+</tr>
+<tr>
+<td>5. TLS</td>
+<td>협상이 진행되나?</td>
+<td>ClientHello·ServerHello·Alert</td>
+<td>클라이언트/서버 TLS 로그</td>
+</tr>
+<tr>
+<td>6. 앱</td>
+<td>요청·응답 결과는?</td>
+<td>상태 코드·본문·응답 시간</td>
+<td>앱·프록시·DB 로그</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="box tip">
+<strong>SYN만 보일 때 쓰는 정확한 문장</strong>
+<p>“클라이언트 수집 지점에서 같은 연결 시도의 SYN 3개가 보이고, 관측 기간 내 SYN/ACK·RST는 보이지 않았다. 서버 상태·중간 드롭·역방향 경로·캡처 누락을 추가 확인해야 한다.”</p>
+</aside>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>거절과 미응답을 구분하기</h3>
+<p>
+<b>준비</b> · 파일 E: 05-connect-failures.pcap</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>연결 요청을 찾을 때는 SYN 필터가 편리하지만, 그 조건을 유지하면 RST 응답을 숨길 수 있습니다. 전체 stream이나 대상의 양방향으로 돌아가 확인합니다. SYN 뒤 RST/ACK가 보인 경우는 응답 미관측과 다르지만 실제 응답 생성 주체까지는 추가 자료가 필요할 수 있습니다.</p>
+</aside>
+<ol>
+<li>tcp.flags.syn == 1 and tcp.flags.ack == 0으로 시작 요청을 찾습니다.</li>
+<li>192.0.2.20:443 연결 시도와 192.0.2.30:443 연결 시도를 분리합니다.</li>
+<li>#1~#3의 시간차, #4~#5의 플래그를 기록합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>첫 대상에는 0·1·3초 SYN만 있고, 둘째에는 SYN 후 20ms에 RST/ACK가 있습니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 한 가지 필터로 SYN만 보고 있으면 RST를 숨깁니다. 전체 stream으로 돌아가세요.</p>
+<p>
+<b>생각할 문제</b> · 어느 대상이 “적극적인 거절/종료 응답이 관측됨”에 해당하나요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>192.0.2.30입니다. 단, IP가 그 서버 주소여도 중간 장비가 대신 응답할 수 있으므로 누가 생성했는지 서버·방화벽 로그로 확인합니다.</p>
+</div>
+</details>
+</section>
+<h3>느린 웹 문제를 쪼개는 표</h3>
+<ul>
+<li>DNS 질의→응답: 이름 해석 구간.</li>
+<li>SYN→SYN/ACK: 연결 시작 왕복 구간.</li>
+<li>TLS 시작→앱 전송 가능: 협상 구간, 암호화 때문에 경계가 불명확할 수 있음.</li>
+<li>HTTP 요청→첫 응답: 관측상 응답 대기.</li>
+<li>첫 응답→마지막 데이터: 다운로드 구간.</li>
+<li>브라우저 렌더링: 네트워크 캡처만으로 전체 원인을 알 수 없음; 개발자 도구와 연결.</li>
+</ul>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-24-2" data-key="23-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-24-concept-1">미응답은 원인이 아니라 관측 상태입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. SYN만 3개 보였을 때 가장 정확한 결론은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q23-1" value="0">
+<span>서버가 꺼졌다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q23-1" value="1">
+<span>이 수집 지점에서 응답을 관측하지 못했다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-24-3" data-key="23-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-24-concept-2">RST의 방향과 연결 단계를 먼저 읽습니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. RST 수신을 해석할 때 필요한 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q23-2" value="0">
+<span>플래그만 보고 공격 판정</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q23-2" value="1">
+<span>연결 단계·방향·생성 주체 확인</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="23">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

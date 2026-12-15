@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 09 · 컴퓨터의 어느 문을 볼까요?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws09">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 02 · 화면과 첫 캡처</p>
+  <div class="bignum">09</div>
+  <h1>컴퓨터의 어느 문을 볼까요?</h1>
+  <p class="lede">사용 중인 네트워크 출입문을 고른다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws08.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s09-1">
+<span class="num">09-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>인터페이스</dt>
+<dd>네트워크가 드나드는 출입문</dd>
+</div>
+<div>
+<dt>게이트웨이</dt>
+<dd>다른 네트워크로 갈 때 거치는 다음 장치</dd>
+</div>
+<div>
+<dt>루프백</dt>
+<dd>내 PC 안에서 오가는 통신 경로</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-9-concept-0">
+<h2 id="s09-2">
+<span class="num">09-2</span>쉽게 풀어 읽기</h2>
+<p>집에 현관과 뒷문이 있으면 어느 문으로 택배가 들어왔는지 알아야 합니다. PC에도 유선·무선·VPN 등 여러 출입문이 있을 수 있습니다.</p>
+<p>Wi-Fi로 통신하는데 사용하지 않는 유선 출입문을 기록하면 찾던 대화가 안 보입니다. 따라서 주소와 출입문 이름을 먼저 맞춥니다.</p>
+<p>내 PC가 내 PC의 프로그램에 말할 때는 밖으로 나가지 않는 경우가 있습니다. 127.0.0.1은 그런 자기 자신을 가리키는 주소이고 루프백에서 봅니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 09 · 길 찾기와 VPN의 두 관찰 지점</div>
+<div class="diagram-scroll" tabindex="0" aria-label="길 찾기와 VPN의 두 관찰 지점 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 402" role="img" aria-labelledby="fig-4-title fig-4-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-4-title">길 찾기와 VPN의 두 관찰 지점</title>
+<desc id="fig-4-desc">다른 서브넷이면 다음 홉의 MAC을 사용합니다. VPN 내부 패킷과 물리 NIC의 외부 패킷은 다르게 보일 수 있습니다.</desc>
+<defs>
+<marker id="fig-4-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="402" rx="12" fill="#fbfdfb"/>
+<rect x="22" y="35" width="205" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="34" y="52" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 49 74 L 49 82" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 39 82 L 59 82" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="74" y="69" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">내 PC</text>
+<text x="74" y="95" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">192.0.2.10</text>
+<rect x="257" y="35" width="205" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<circle cx="284" cy="70" r="17" fill="#fff" stroke="#56817d"/>
+<text x="284" y="77" font-size="20" fill="#203e49" text-anchor="middle" font-weight="400">↔</text>
+<text x="309" y="69" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">게이트웨이</text>
+<text x="309" y="95" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">192.0.2.1</text>
+<rect x="492" y="35" width="205" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="505" y="49" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 511 59 L 527 59" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 511 69 L 527 69" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 511 79 L 527 79" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="544" y="69" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">외부 서버</text>
+<text x="544" y="95" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">198.51.100.20</text>
+<path d="M 227 76 L 253 76" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-4-arrow)"/>
+<path d="M 462 76 L 488 76" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-4-arrow)"/>
+<rect x="38" y="145" width="644" height="94" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="58" y="176" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">내 NIC에서 보이는 바깥행 패킷</text>
+<text x="58" y="203" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">IP 목적지: 외부 서버     /     MAC 목적지: 다음 홉</text>
+<text x="58" y="226" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">서버까지 주소와 옆 구간 전달 주소는 역할이 다릅니다.</text>
+<rect x="38" y="262" width="644" height="116" rx="12" fill="#edf2f8" stroke="#b9d6ce"/>
+<text x="58" y="292" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">VPN을 쓰면 관찰 창도 두 개</text>
+<text x="58" y="320" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">터널 인터페이스: 내부 목적지 IP가 보일 수 있음</text>
+<text x="58" y="349" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">물리 NIC: VPN 서버행 암호화된 바깥 패킷이 보일 수 있음</text>
+</svg>
+</div>
+<figcaption>다른 서브넷이면 다음 홉의 MAC을 사용합니다. VPN 내부 패킷과 물리 NIC의 외부 패킷은 다르게 보일 수 있습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>웹브라우저와 테스트 서버가 같은 PC에서 127.0.0.1로 대화한다면 Wi-Fi 밖이 아니라 PC 안을 관찰해야 합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>Windows 시작 메뉴에서 cmd를 검색해 명령 프롬프트를 엽니다. ipconfig /all을 입력하고 Enter를 누릅니다.</li>
+<li>실제 사용하는 어댑터의 이름과 IPv4 주소를 적습니다.</li>
+<li>와이어샤크 시작 화면에서 같은 출입문을 찾습니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s09-3">
+<span class="num">09-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-9-1" data-key="8-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-9-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 찾던 패킷이 하나도 없을 때 먼저 확인할 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q8-0" value="0">
+<span>올바른 인터페이스를 보고 있는지</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q8-0" value="1">
+<span>컴퓨터가 반드시 고장 났는지</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="8">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-9-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>VPN은 원래 패킷에 새 겉봉투를 씌웁니다</h4>
+<p>VPN은 내부 통신을 터널의 외부 패킷 안에 담아 보낼 수 있습니다. 터널 인터페이스에서는 내부 IP 패킷을 보고, 물리 Wi-Fi/Ethernet에서는 VPN 서버와 주고받는 외부 암호화 패킷을 볼 수 있습니다. 정확한 노출 위치는 VPN 구현·운영체제·캡처 방식에 따라 달라집니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>회사 내부 서비스 주소가 10.0.0.20이어도 물리 NIC에서는 VPN 서버의 공인 주소만 목적지로 보일 수 있습니다. 내부 주소 필터를 물리 NIC에만 적용하면 결과가 비는 이유입니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 내부 주소가 안 보이는 것과 그 서비스가 꺼진 것은 별개입니다. 캡처 지점을 먼저 확인하세요.</p>
+<a class="concept-question" href="#question-9-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-9-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>ARP가 물어보는 것은 같은 링크의 다음 홉입니다</h4>
+<p>같은 서브넷의 목적지라면 그 장치의 MAC을 찾고, 다른 서브넷이면 선택된 다음 홉의 MAC을 찾습니다. ARP 요청은 라우터를 넘어 최종 서버의 랜카드를 찾아다니는 메시지가 아닙니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>서버가 다른 대륙에 있어도 내 PC는 우선 같은 링크의 게이트웨이에게 넘깁니다. 반면 127.0.0.1은 자기 PC 안의 루프백 주소이므로 일반적인 외부 NIC 경로가 아닙니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 루프백: 같은 PC의 두 프로그램 사이 통신. VPN: 원래 통신을 터널로 운반. 둘을 같은 인터페이스로 생각하지 마세요.</p>
+<a class="concept-question" href="#question-9-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>인터페이스는 네트워크 출입문입니다. 유선, 무선, VPN, 가상 머신, 루프백은 서로 다른 출입문일 수 있습니다. 엉뚱한 출입문을 관찰하면 정상 통신도 보이지 않습니다.</p>
+<div class="codebox">
+<div class="codehead">
+<span>Windows CMD · 조회만 수행</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>ipconfig /all
+route print -4
+arp -a</code>
+</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>뜻</th>
+<th>적어둘 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IPv4 주소</td>
+<td>현재 인터페이스의 IP</td>
+<td>예: 192.0.2.10</td>
+</tr>
+<tr>
+<td>서브넷 마스크</td>
+<td>같은 네트워크 범위를 구분</td>
+<td>예: 255.255.255.0</td>
+</tr>
+<tr>
+<td>기본 게이트웨이</td>
+<td>별도 경로가 없을 때의 다음 홉</td>
+<td>예: 192.0.2.1</td>
+</tr>
+<tr>
+<td>DNS 서버</td>
+<td>이름 질의 대상</td>
+<td>DHCP·VPN 구성에 따라 다름</td>
+</tr>
+<tr>
+<td>인터페이스</td>
+<td>패킷이 지나가는 출입문</td>
+<td>이름과 인덱스, VPN 여부</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>같은 동네인가, 다른 동네인가?</h3>
+<p>목적지가 같은 서브넷이면 보통 목적지의 MAC을 ARP로 찾습니다. 다른 서브넷이면 라우팅 테이블에 따라 다음 홉의 MAC을 찾습니다. 라우팅은 가장 구체적인 경로가 우선이며 기본 게이트웨이가 언제나 선택되는 것은 아닙니다.</p>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>내 환경 지도 만들기</h3>
+<p>
+<b>준비</b> · 자신의 Windows PC, 메모장</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>인터페이스는 패킷이 드나드는 관찰 창입니다. Ethernet·Wi-Fi·VPN·루프백은 서로 다릅니다. 특히 127.0.0.1은 자기 PC 안의 통신이므로 Wi-Fi 대신 루프백에서 봅니다. ipconfig 결과가 여러 개라면 실제 경로에서 사용하는 어댑터와 주소를 먼저 연결합니다.</p>
+</aside>
+<ol>
+<li>위 세 명령을 실행합니다.</li>
+<li>실제로 사용하는 어댑터 하나의 IP·마스크·게이트웨이를 적습니다.</li>
+<li>Wireshark 시작 화면에서 같은 어댑터를 찾습니다.</li>
+<li>VPN을 사용 중이라면 물리 어댑터와 터널 어댑터를 모두 메모합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>캡처할 인터페이스의 이름과 선택 이유를 설명할 수 있어야 합니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 가상 어댑터를 실제 인터넷 어댑터로 착각했는지 확인합니다. VPN 경로는 route print 출력과 함께 봅니다.</p>
+<p>
+<b>생각할 문제</b> · 내 PC에서 127.0.0.1로 보낸 HTTP는 Wi-Fi에서 보일까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>일반적으로 루프백에서 관찰해야 합니다. Wi-Fi를 통해 밖으로 나가는 통신이 아닙니다.</p>
+</div>
+</details>
+</section>
+<aside class="box tip">
+<strong>이 교안의 예제 주소</strong>
+<p>192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24는 문서용 예제입니다. 실시간 실습에서는 자신의 허가된 장비 주소로 바꾸세요. 별도 예제의 주소는 사례 분석에만 사용하며 스캔하지 않습니다.</p>
+</aside>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-9-2" data-key="8-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-9-concept-1">VPN은 원래 패킷에 새 겉봉투를 씌웁니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. VPN 사용 중 물리 NIC에서 내부 서비스의 원래 패킷이 안 보이는 이유는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q8-1" value="0">
+<span>항상 서비스가 꺼져 있어서</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q8-1" value="1">
+<span>터널의 암호화된 외부 패킷만 보일 수 있어서</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-9-3" data-key="8-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-9-concept-2">ARP가 물어보는 것은 같은 링크의 다음 홉입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 다른 서브넷으로 갈 때 ARP는 무엇을 찾는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q8-2" value="0">
+<span>대개 선택된 다음 홉의 MAC</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q8-2" value="1">
+<span>전 세계 모든 서버의 MAC</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="8">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 38 · 공식 문서와 학습 기록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws38">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 08 · 필요할 때 찾기</p>
+  <div class="bignum">38</div>
+  <h1>공식 문서와 학습 기록</h1>
+  <p class="lede">출처·버전·개인 메모를 한곳에</p>
+</header>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<figure class="teaching-figure">
+<div class="figure-label">그림 40 · 다음 실습으로 이어지는 학습 기록</div>
+<div class="diagram-scroll" tabindex="0" aria-label="다음 실습으로 이어지는 학습 기록 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" role="img" aria-labelledby="fig-30-title fig-30-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-30-title">다음 실습으로 이어지는 학습 기록</title>
+<desc id="fig-30-desc">교안의 단원과 문제를 연결해 모르는 개념을 바로 찾아 읽을 수 있도록 구성했습니다.</desc>
+<defs>
+<marker id="fig-30-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="368" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">관찰 기록</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">오늘 직접 확인한 프레임과 값을 적는다.</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-30-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">오답 이유</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">몰랐던 단어인지 계산인지 추론 오류인지 구분한다.</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-30-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">설명으로 복귀</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">문제의 “관련 설명으로 돌아가기”를 누른다.</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-30-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">다시 풀기</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">같은 원리를 새 예제에도 적용한다.</text>
+</svg>
+</div>
+<figcaption>교안의 단원과 문제를 연결해 모르는 개념을 바로 찾아 읽을 수 있도록 구성했습니다.</figcaption>
+</figure>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>작성·문서 확인 기준일은 <b>2026년 11월 16일</b>입니다. 필터 문법·옵션·메뉴는 아래 공식 문서와 대조했습니다. 특정 최신 버전을 필수로 가정하지 않았으며, 설치 버전에서 자동완성·필드 참조·도움말을 확인하세요. 비유·문제·보고서·합성 패킷과 40개 도해는 이 교안을 위해 작성했습니다. 개정판에서는 기본 읽기와 심화 읽기를 분리하고, 모든 확인 문제에 선행 설명을 연결했습니다. 2026-11-17에는 기초 단원 6개와 전문가 실험 4개를 추가해 학습 순서를 개편했습니다. 실제 Wireshark 화면 캡처와 교육용 화면 모식도를 구분했습니다.</p>
+<div id="sourceLinks">
+</div>
+<h2 id="s38-1">
+<span class="num">38-1</span>나의 분석 노트</h2>
+<p>메모와 학습 완료 상태는 현재 브라우저의 로컬 저장소에 저장됩니다. 브라우저 설정이나 파일 위치 변경에 따라 유지되지 않을 수 있으므로 중요한 기록은 내보내세요. 외부 서버로 전송하지 않습니다.</p>
+<label for="notes" class="search-label">관찰 · 가설 · 확인할 것</label>
+<textarea id="notes" rows="12" placeholder="예: 파일 D에서 #4와 #5의 SEQ가 같다. 재전송은 보이지만 손실 위치는 모른다.">
+</textarea>
+<div class="actions">
+<button id="exportNotes">학습 기록 내보내기</button>
+<button id="resetProgress" class="secondary">학습 상태 초기화</button>
+</div>
+<p id="saveState" class="muted" role="status">
+</p>
+<aside class="box tip">
+<strong>이 파일의 사용 방법</strong>
+<p>이 과정에서 본문·검색·퀴즈·패킷 실습 파일 다운로드가 동작합니다. 오프라인에서는 시스템 글꼴로 표시됩니다. 브라우저에서 현재 장을 인쇄할 수 있습니다.</p>
+</aside>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="37">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

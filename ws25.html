@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 25 · 빨간 표시를 곧바로 믿지 않기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws25">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 04 · 장애 원인 좁히기</p>
+  <div class="bignum">25</div>
+  <h1>빨간 표시를 곧바로 믿지 않기</h1>
+  <p class="lede">도구의 경고도 검증 대상임을 안다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws24.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s25-1">
+<span class="num">25-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>체크섬</dt>
+<dd>데이터 오류를 확인하는 값</dd>
+</div>
+<div>
+<dt>오프로딩</dt>
+<dd>일부 처리를 네트워크 장치에 맡기는 것</dd>
+</div>
+<div>
+<dt>Malformed</dt>
+<dd>해석기가 기대한 구조와 맞지 않는다는 표시</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-25-concept-0">
+<h2 id="s25-2">
+<span class="num">25-2</span>쉽게 풀어 읽기</h2>
+<p>경고는 “여기를 확인해 보세요”에 가깝습니다. 모든 경고가 실제 장애나 공격이라는 뜻은 아닙니다.</p>
+<p>PC가 패킷을 기록한 다음 네트워크 장치가 체크섬을 완성할 수 있습니다. 그러면 PC의 기록에는 아직 완성 전 값이 보여 오류처럼 보일 수 있습니다.</p>
+<p>기록이 잘렸거나 일부 조각이 빠져도 해석이 실패할 수 있습니다. 도구의 색보다 수집 조건과 실제 내용을 먼저 확인합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 27 · 체크섬 오프로딩이 만드는 착시</div>
+<div class="diagram-scroll" tabindex="0" aria-label="체크섬 오프로딩이 만드는 착시 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 365" role="img" aria-labelledby="fig-21-title fig-21-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-21-title">체크섬 오프로딩이 만드는 착시</title>
+<desc id="fig-21-desc">NIC가 체크섬을 채우기 전에 송신 호스트에서 기록하면 오류처럼 보일 수 있습니다. 수신 지점과 비교해 검증합니다.</desc>
+<defs>
+<marker id="fig-21-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="365" rx="12" fill="#fbfdfb"/>
+<rect x="25" y="35" width="200" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="37" y="52" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 52 74 L 52 82" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 42 82 L 62 82" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="77" y="69" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">운영체제</text>
+<text x="77" y="95" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">패킷 준비</text>
+<rect x="260" y="35" width="200" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<circle cx="287" cy="70" r="17" fill="#fff" stroke="#56817d"/>
+<text x="287" y="77" font-size="20" fill="#203e49" text-anchor="middle" font-weight="400">↔</text>
+<text x="312" y="69" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">NIC</text>
+<text x="312" y="95" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">체크섬 계산</text>
+<rect x="495" y="35" width="200" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="508" y="49" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 514 59 L 530 59" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 514 69 L 530 69" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 514 79 L 530 79" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="547" y="69" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">수신 측</text>
+<text x="547" y="95" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">회선 데이터</text>
+<path d="M 225 77 L 255 77" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-21-arrow)"/>
+<path d="M 460 77 L 490 77" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-21-arrow)"/>
+<path d="M 125 120 L 125 191" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-21-arrow)"/>
+<rect x="30" y="200" width="280" height="95" rx="12" fill="#fff0dc" stroke="#d7b989"/>
+<text x="170" y="233" font-size="19" fill="#203e49" text-anchor="middle" font-weight="700">송신 호스트 캡처</text>
+<text x="170" y="264" font-size="15" fill="#203e49" text-anchor="middle" font-weight="400">계산 전 체크섬이 보일 수 있음</text>
+<path d="M 595 120 L 595 191" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-21-arrow)"/>
+<rect x="410" y="200" width="280" height="95" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="550" y="233" font-size="19" fill="#203e49" text-anchor="middle" font-weight="700">수신 측 / 외부 캡처</text>
+<text x="550" y="264" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">실제로 전달된 값과 비교</text>
+<text x="360" y="340" font-size="20" fill="#203e49" text-anchor="middle" font-weight="700">체크섬 경고 → 캡처 시점부터 확인</text>
+</svg>
+</div>
+<figcaption>NIC가 체크섬을 채우기 전에 송신 호스트에서 기록하면 오류처럼 보일 수 있습니다. 수신 지점과 비교해 검증합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>발송 준비대의 사진에는 라벨이 없고 배송 직전 사진에는 붙어 있을 수 있습니다. 관찰 시점이 다르면 모습도 다릅니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>경고가 붙은 패킷의 방향을 확인합니다.</li>
+<li>잘린 기록인지 수집 조건을 봅니다.</li>
+<li>수신 측 자료로 비교할 수 있는지 검토합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s25-3">
+<span class="num">25-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-25-1" data-key="24-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-25-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 체크섬 경고가 있으면 바로 랜카드 고장인가요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q24-0" value="0">
+<span>바로 확정된다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q24-0" value="1">
+<span>계산 전 기록인지부터 확인한다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="24">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-25-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>오프로딩은 일을 NIC에 맡기는 것입니다</h4>
+<p>운영체제가 모든 패킷 처리를 끝내기 전에 NIC가 일부 작업을 이어받을 수 있습니다. 체크섬 오프로딩에서는 호스트가 기록한 송신 패킷의 체크섬이 아직 완성되지 않았을 수 있어, 실제 회선의 최종 패킷과 캡처 내용이 다르게 보입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>택배 발송 라벨을 붙이기 전 준비대 사진과 라벨을 붙인 뒤 배송 사진이 다른 것처럼 관찰 시점의 차이를 생각하세요.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 경고만 보고 NIC를 교체하기 전에 수신 측 또는 외부 관찰 지점과 대조합니다.</p>
+<a class="concept-question" href="#question-25-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-25-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>Malformed는 해석 실패 신호입니다</h4>
+<p>Malformed는 해석기가 기대한 구조와 맞지 않는 데이터를 본 경우 나타날 수 있습니다. 실제 잘못된 프로토콜 데이터 외에도 snaplen 잘림, 필요한 조각 누락, 잘못 지정된 디섹터 등이 원인일 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>문장이 잘린 메모를 보고 문법이 틀렸다고 판정하기 전에 원래 종이의 나머지가 빠지지 않았는지 확인하는 것과 같습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · frame.cap_len과 frame.len, 재조립 자료, Decode As 설정을 먼저 점검합니다.</p>
+<a class="concept-question" href="#question-25-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>분석 도구의 경고는 출발점입니다. 캡처 장비가 데이터를 보는 시점 때문에 실제 회선에서는 정상인 패킷이 이상해 보일 수 있습니다.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>현상</th>
+<th>가능한 수집 원인</th>
+<th>검증</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>송신 체크섬 오류</td>
+<td>NIC가 계산하기 전 캡처</td>
+<td>수신 측 또는 외부 TAP과 비교</td>
+</tr>
+<tr>
+<td>MTU보다 큰 TCP 세그먼트</td>
+<td>TSO/GSO/LRO 등 오프로딩</td>
+<td>호스트 캡처와 회선 캡처 구분</td>
+</tr>
+<tr>
+<td>대량 재전송처럼 보임</td>
+<td>중복 미러링·멀티 인터페이스</td>
+<td>동일 내용·시각·인터페이스 비교</td>
+</tr>
+<tr>
+<td>Malformed</td>
+<td>잘림·재조립 누락·잘못된 디섹터</td>
+<td>cap_len·원본·Decode As 설정</td>
+</tr>
+<tr>
+<td>한쪽 ACK만 보임</td>
+<td>비대칭 경로·캡처 누락</td>
+<td>수집 설계·양측 자료 확인</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>frame.cap_len &lt; frame.len
+tcp.analysis.flags</code>
+</pre>
+</div>
+<h3>Expert Information 사용 순서</h3>
+<ol>
+<li>Analyze → Expert Information을 엽니다.</li>
+<li>오류·경고별 개수와 관련 패킷을 찾습니다.</li>
+<li>해당 stream 전체로 돌아갑니다.</li>
+<li>다른 캡처 지점·원시 바이트·로그로 검증합니다.</li>
+<li>원인과 영향이 확인된 항목만 보고서 결론에 반영합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>경고가 없다고 정상 보장도 아닙니다</strong>
+<p>Expert Information은 탐지 가능한 패턴을 알려주는 기능입니다. 앱이 잘못된 결과를 정상 형식으로 반환하거나, 암호화된 내용에서 실패하면 네트워크 경고가 없을 수 있습니다.</p>
+</aside>
+<details>
+<summary>심화 · 오프로딩을 끄기 전에</summary>
+<div class="detail-body">
+<p>운영 장비의 오프로딩 설정 변경은 성능과 트래픽에 영향을 줄 수 있습니다. 먼저 수신 측 캡처나 독립된 관찰 지점으로 검증하세요. 변경이 꼭 필요하면 변경 전 설정·성능·복구 절차를 준비하고 승인된 유지보수 범위에서 실시합니다.</p>
+</div>
+</details>
+<p class="source">공식 참고 · <a href="https://wiki.wireshark.org/CaptureSetup/Offloading" target="_blank" rel="noopener noreferrer">오프로딩에 의한 관측 차이 ↗</a>
+</p>
+<p class="source">공식 참고 · <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChAdvExpert.html" target="_blank" rel="noopener noreferrer">Expert Information의 한계 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-25-2" data-key="24-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-25-concept-1">오프로딩은 일을 NIC에 맡기는 것입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 송신 패킷 체크섬 오류가 다수면 NIC 고장이라고 확정할 수 있는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q24-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q24-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-25-3" data-key="24-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-25-concept-2">Malformed는 해석 실패 신호입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. Malformed는 반드시 공격 패킷인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q24-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q24-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="24">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 17 · TCP: 인사하고 번호를 붙여 보내기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws17">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 03 · 정상 대화 익히기</p>
+  <div class="bignum">17</div>
+  <h1>TCP: 인사하고 번호를 붙여 보내기</h1>
+  <p class="lede">연결 시작과 받은 바이트 확인을 구별한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws16.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s17-1">
+<span class="num">17-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>SYN</dt>
+<dd>연결을 시작하자는 신호</dd>
+</div>
+<div>
+<dt>SEQ</dt>
+<dd>이번 데이터가 시작하는 바이트 번호</dd>
+</div>
+<div>
+<dt>ACK</dt>
+<dd>다음에 받을 연속 바이트 번호를 알리는 확인</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-17-concept-0">
+<h2 id="s17-2">
+<span class="num">17-2</span>쉽게 풀어 읽기</h2>
+<p>TCP는 먼저 연결을 시작하는 인사를 주고받고, 데이터에는 순서를 알아볼 번호를 사용합니다. 인사는 보통 SYN → SYN/ACK → ACK 순서로 보입니다.</p>
+<p>데이터 번호가 1부터 시작하고 100바이트를 연속해서 받았다면 1~100까지 받았습니다. 다음은 101이므로 ACK는 101입니다.</p>
+<p>확인 메시지가 왔다고 프로그램이 업무를 끝낸 것은 아닙니다. 우편함에 편지가 도착한 것과 사람이 읽고 처리한 것은 다릅니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 18 · TCP: 연결 뒤의 첫 100바이트</div>
+<div class="diagram-scroll" tabindex="0" aria-label="TCP: 연결 뒤의 첫 100바이트 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" role="img" aria-labelledby="fig-13-title fig-13-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-13-title">TCP: 연결 뒤의 첫 100바이트</title>
+<desc id="fig-13-desc">화살표는 순서 설명용으로 시간 간격에 비례하지 않습니다. ACK 값은 마지막 바이트가 아니라 다음에 기다리는 바이트 번호입니다.</desc>
+<defs>
+<marker id="fig-13-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="480" rx="12" fill="#fbfdfb"/>
+<rect x="30" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="42" y="37" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 57 59 L 57 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 47 67 L 67 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="82" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">클라이언트</text>
+<text x="82" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">상대 SEQ 사용</text>
+<rect x="440" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="453" y="34" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 459 44 L 475 44" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 54 L 475 54" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 64 L 475 64" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="492" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">서버</text>
+<text x="492" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">상대 ACK 사용</text>
+<path d="M 155 112 L 155 464" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 565 112 L 565 464" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="360" y="137" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">SYN · SEQ=0</text>
+<path d="M 155 150 L 565 150" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-13-arrow)"/>
+<text x="360" y="174" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">SYN은 시퀀스 번호 1개를 사용</text>
+<text x="360" y="213" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">SYN, ACK · ACK=1</text>
+<path d="M 565 226 L 155 226" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-13-arrow)"/>
+<text x="360" y="250" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">다음 클라이언트 바이트 번호는 1</text>
+<text x="360" y="289" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">ACK → 이어서 DATA SEQ=1, LEN=100</text>
+<path d="M 155 302 L 565 302" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-13-arrow)"/>
+<text x="360" y="326" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">데이터 번호는 1부터 100까지</text>
+<text x="360" y="365" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">ACK=101</text>
+<path d="M 565 378 L 155 378" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-13-arrow)"/>
+<text x="360" y="402" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">100까지 연속 수신, 다음 101을 기다림</text>
+</svg>
+</div>
+<figcaption>화살표는 순서 설명용으로 시간 간격에 비례하지 않습니다. ACK 값은 마지막 바이트가 아니라 다음에 기다리는 바이트 번호입니다.</figcaption>
+</figure>
+<figure class="teaching-figure">
+<div class="figure-label">그림 19 · ACK는 다음 바이트를 가리킨다</div>
+<div class="diagram-scroll" tabindex="0" aria-label="ACK는 다음 바이트를 가리킨다 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 245" role="img" aria-labelledby="fig-14-title fig-14-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-14-title">ACK는 다음 바이트를 가리킨다</title>
+<desc id="fig-14-desc">SEQ=1, 데이터 길이=100이면 1~100을 차지합니다. 다음 기대 번호는 101이며, 순수 ACK 자체는 새 바이트 번호를 소비하지 않습니다.</desc>
+<defs>
+<marker id="fig-14-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="245" rx="12" fill="#fbfdfb"/>
+<text x="35" y="36" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">데이터 100바이트를 번호로 펼치면</text>
+<rect x="35" y="65" width="92" height="63" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="81" y="105" font-size="23" fill="#203e49" text-anchor="middle" font-weight="700">1</text>
+<rect x="150" y="65" width="92" height="63" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="196" y="105" font-size="23" fill="#203e49" text-anchor="middle" font-weight="700">2</text>
+<rect x="265" y="65" width="92" height="63" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="311" y="105" font-size="23" fill="#203e49" text-anchor="middle" font-weight="700">…</text>
+<rect x="380" y="65" width="92" height="63" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="426" y="105" font-size="23" fill="#203e49" text-anchor="middle" font-weight="700">99</text>
+<rect x="495" y="65" width="92" height="63" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="541" y="105" font-size="23" fill="#203e49" text-anchor="middle" font-weight="700">100</text>
+<rect x="610" y="65" width="80" height="63" rx="12" fill="#fff0dc" stroke="#d6ac71"/>
+<text x="650" y="105" font-size="23" fill="#203e49" text-anchor="middle" font-weight="700">101</text>
+<path d="M 40 153 L 583 153" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="300" y="182" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">수신 완료한 연속 구간</text>
+<path d="M 650 133 L 650 190" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-14-arrow)"/>
+<text x="650" y="218" font-size="19" fill="#203e49" text-anchor="middle" font-weight="700">ACK</text>
+</svg>
+</div>
+<figcaption>SEQ=1, 데이터 길이=100이면 1~100을 차지합니다. 다음 기대 번호는 101이며, 순수 ACK 자체는 새 바이트 번호를 소비하지 않습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>다른 연습: SEQ=101에서 50바이트를 연속 수신했다면 다음 기대 번호는 151입니다. 시작 번호 + 길이로 계산합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 C의 #1~#3에서 인사 순서를 봅니다.</li>
+<li>#4 데이터 길이와 #5 확인 번호를 비교합니다.</li>
+<li>순수 확인과 실제 데이터가 있는 줄을 구분합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s17-3">
+<span class="num">17-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-17-1" data-key="16-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-17-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 1번부터 100번까지 연속 수신했다면 다음 기대 번호는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q16-0" value="0">
+<span>100</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q16-0" value="1">
+<span>101</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q16-0" value="2">
+<span>102</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="16">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-17-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>SEQ와 ACK를 손으로 계산합니다</h4>
+<p>SEQ는 이번 데이터의 시작 번호입니다. 시작 1에서 길이 100이면 번호 1~100을 차지하고, 연속 수신 후 기대하는 다음 번호는 101입니다. 따라서 ACK=101입니다. SYN·FIN은 각각 번호 하나를 소비하고 순수 ACK는 데이터 번호를 새로 소비하지 않습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>연습: SEQ=101, LEN=50인 데이터가 연속 도착했다면 다음 ACK는 151입니다. 101+50으로 계산합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · ACK를 “마지막으로 받은 번호”라고 외우면 1만큼 틀립니다. 상대 번호와 실제 원시 번호도 구분합니다.</p>
+<a class="concept-question" href="#question-17-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-17-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>수신 윈도우와 혼잡 윈도우를 펼쳐서 배웁니다</h4>
+<p>수신 윈도우(rwnd)는 받는 쪽이 “이만큼 더 받을 공간이 있다”고 광고하는 흐름 제어 값입니다. 혼잡 윈도우(cwnd)는 보내는 쪽이 경로의 혼잡을 고려해 관리하는 내부 상태입니다. 패킷의 Window 필드는 수신 쪽 정보이며 일반 PCAP에서 cwnd라는 값을 직접 읽는 것이 아닙니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>받는 창고의 빈자리와 배달 회사가 도로 상황을 보고 정한 운행량은 다릅니다. 둘 다 전송량을 제한할 수 있지만 같은 숫자는 아닙니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 이 개념은 이번 문제의 필수 내용입니다. 심화 접기 안을 열지 않아도 여기서 학습할 수 있습니다.</p>
+<a class="concept-question" href="#question-17-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>TCP는 바이트를 순서대로 전달하려고 추적합니다. “연결하자(SYN) → 좋아, 너도 받았니(SYN/ACK) → 받았어(ACK)”가 기본 연결 절차입니다. 그 뒤 데이터와 확인 응답이 오갑니다.</p>
+<div class="sequence">
+<div>클라이언트 <b>→ SYN →</b> 서버</div>
+<div>클라이언트 <b>← SYN, ACK ←</b> 서버</div>
+<div>클라이언트 <b>→ ACK →</b> 서버</div>
+<div>클라이언트 <b>⇄ 데이터 / ACK ⇄</b> 서버</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>필드/플래그</th>
+<th>의미</th>
+<th>주의</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SEQ</td>
+<td>이번 세그먼트의 시작 바이트 번호</td>
+<td>상대 번호와 원시 번호 구분</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>다음에 기대하는 연속 바이트 번호</td>
+<td>앱 처리 완료 아님</td>
+</tr>
+<tr>
+<td>SYN</td>
+<td>연결 시작·번호 동기화</td>
+<td>SEQ 공간 1 소비</td>
+</tr>
+<tr>
+<td>FIN</td>
+<td>이 방향의 전송 종료</td>
+<td>SEQ 공간 1 소비; 반대 방향은 별개</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>연결 강제 종료/거절</td>
+<td>보낸 주체와 원인 추가 확인</td>
+</tr>
+<tr>
+<td>PSH</td>
+<td>신속히 앱에 전달하도록 하는 의미</td>
+<td>공격 표시 아님</td>
+</tr>
+<tr>
+<td>Window</td>
+<td>받는 쪽이 알리는 수용 범위</td>
+<td>윈도우 스케일 협상 고려</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>tcp.flags.syn == 1 and tcp.flags.ack == 0
+tcp.flags.syn == 1 and tcp.flags.ack == 1
+tcp.flags.reset == 1
+tcp.flags.fin == 1
+tcp.stream == 0</code>
+</pre>
+</div>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>연결 타임라인 그리기</h3>
+<p>
+<b>준비</b> · 파일 C</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>연결 시작에서 SYN과 SYN/ACK는 SEQ 공간을 각각 1 사용합니다. 따라서 상대 SEQ=0인 SYN 다음 데이터 시작은 1입니다. 순수 ACK는 새 데이터 없이 확인만 하므로 그 자체로 SEQ를 1 올리지 않습니다. 파일의 상대 번호 표시 여부를 확인하고 요청 길이와 다음 ACK를 계산하세요.</p>
+</aside>
+<ol>
+<li>#1 SYN, #2 SYN/ACK, #3 ACK를 찾습니다.</li>
+<li>상대 SEQ=0인 SYN 뒤에 데이터 SEQ가 1로 시작하는지 봅니다.</li>
+<li>#4 요청의 tcp.len을 읽고 #5의 ACK와 계산을 맞춥니다.</li>
+<li>#8~#10 종료를 봅니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>연결 성립 40ms, HTTP 요청은 50ms 시점, 응답 시작은 700ms 시점입니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · Relative sequence numbers 설정이 꺼졌다면 원시 번호가 보입니다. 값의 차이로 계산하거나 표시 설정을 확인합니다.</p>
+<p>
+<b>생각할 문제</b> · 순수 ACK 하나를 전송하면 SEQ가 반드시 1 늘어나나요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. 데이터가 없고 SYN·FIN도 없으면 새 시퀀스 공간을 소비하지 않습니다.</p>
+</div>
+</details>
+</section>
+<details>
+<summary>심화 · 수신 윈도우와 혼잡 윈도우</summary>
+<div class="detail-body">
+<p>수신 윈도우는 상대가 패킷에서 광고하는 흐름 제어 정보입니다. 혼잡 윈도우(cwnd)는 송신 측 내부의 혼잡 제어 상태이며 일반 PCAP에서 직접 읽는 필드가 아닙니다. 처리량은 RTT·손실·수신 윈도우·혼잡 제어·앱 공급 속도 등에 함께 제한됩니다.</p>
+</div>
+</details>
+<p class="source">공식 참고 · <a href="https://www.wireshark.org/docs/dfref/t/tcp.html" target="_blank" rel="noopener noreferrer">TCP 필드 사전 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-17-2" data-key="16-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-17-concept-1">SEQ와 ACK를 손으로 계산합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 상대 SEQ=1에서 데이터 100바이트를 연속 수신하면 기대 ACK는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q16-1" value="0">
+<span>100</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q16-1" value="1">
+<span>101</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q16-1" value="2">
+<span>102</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-17-3" data-key="16-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-17-concept-2">수신 윈도우와 혼잡 윈도우를 펼쳐서 배웁니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 패킷의 Window만으로 cwnd를 알 수 있는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q16-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q16-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="16">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

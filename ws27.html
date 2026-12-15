@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 27 · 다른 사람도 확인할 수 있게 쓰기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws27">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 05 · 보안 조사와 보고</p>
+  <div class="bignum">27</div>
+  <h1>다른 사람도 확인할 수 있게 쓰기</h1>
+  <p class="lede">근거가 있는 짧은 보고서를 만든다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws26.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s27-1">
+<span class="num">27-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>근거</dt>
+<dd>주장을 확인할 수 있는 기록</dd>
+</div>
+<div>
+<dt>해시</dt>
+<dd>파일 동일성을 비교하는 값</dd>
+</div>
+<div>
+<dt>한계</dt>
+<dd>이 자료만으로는 모르는 것</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-27-concept-0">
+<h2 id="s27-2">
+<span class="num">27-2</span>쉽게 풀어 읽기</h2>
+<p>좋은 보고서는 어려운 말이 많은 글이 아닙니다. 다른 사람이 같은 파일을 열어 같은 결과를 확인할 수 있는 글입니다.</p>
+<p>파일 이름, 수집 위치와 시각, 관련 패킷 번호, 쓴 필터, 계산값을 남깁니다. 추측은 추측이라고 표시합니다.</p>
+<p>공유할 때는 주소만 아니라 내용·쿠키·키 파일에도 민감 정보가 있는지 확인합니다. 원본은 별도로 보존합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 29 · 원본에서 재현 가능한 보고서까지</div>
+<div class="diagram-scroll" tabindex="0" aria-label="원본에서 재현 가능한 보고서까지 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" role="img" aria-labelledby="fig-23-title fig-23-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-23-title">원본에서 재현 가능한 보고서까지</title>
+<desc id="fig-23-desc">원본은 보존하고 필요한 자료만 검토해 공유합니다. 해시는 파일 동일성 비교를 돕지만 내용의 안전성을 보증하지 않습니다.</desc>
+<defs>
+<marker id="fig-23-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="368" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">원본 보존</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">수집 조건 · 시각 · 파일 해시를 기록</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-23-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">분석 사본</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">필터와 프레임 번호로 근거를 연결</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-23-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">가설 검증</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">관측 사실 · 대안 · 한계를 분리</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-23-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">공유본 검토</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">쿠키 · 토큰 · DNS · 주석 · 세션 키 확인</text>
+</svg>
+</div>
+<figcaption>원본은 보존하고 필요한 자료만 검토해 공유합니다. 해시는 파일 동일성 비교를 돕지만 내용의 안전성을 보증하지 않습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>“느림” 대신 “파일 C의 #4→#6, 0.050→0.700초, 650ms. 서버 내부 원인은 미확인”이라고 씁니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 C에서 요청과 응답 번호를 적습니다.</li>
+<li>간격과 단위를 계산합니다.</li>
+<li>확인된 사실과 모르는 원인을 나눠 세 줄로 씁니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s27-3">
+<span class="num">27-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-27-1" data-key="26-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-27-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 어느 문장이 다른 사람이 검산하기 쉬운가요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q26-0" value="0">
+<span>웹이 엄청 느리다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q26-0" value="1">
+<span>파일 C #4→#6의 간격이 650ms이다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="26">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-27-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>다른 사람이 같은 근거를 찾게 씁니다</h4>
+<p>좋은 보고서는 대상 파일·수집 지점·시각·프레임 번호·필터·측정값·한계를 남깁니다. 그래야 다른 사람이 같은 자료를 열어 주장을 검산할 수 있습니다. 해시는 파일이 같은지 비교하는 도구이며 수집 내용이 사실인지나 파일이 안전한지는 별도로 판단합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>“응답이 느림”보다 “파일 C #4 0.050초 → #6 0.700초, 650ms, 서버 내부 원인 미확인”이 재현 가능합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 스크린샷만 있고 필터·시각·원본이 없으면 전체 맥락을 다시 확인하기 어렵습니다.</p>
+<a class="concept-question" href="#question-27-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-27-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>민감한 정보는 IP 헤더에만 있지 않습니다</h4>
+<p>HTTP 인증 헤더·쿠키·토큰·본문, DNS 이름, 파일 이름, pcapng 주석과 복호화 비밀에도 식별 정보가 있을 수 있습니다. IP만 가려도 나머지가 그대로면 익명화가 끝난 것이 아닙니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>주소를 가린 편지라도 본문에 이름과 전화번호가 남아 있으면 사람을 알아볼 수 있습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 원본은 보호해서 보존하고, 공유용 사본에서 필요한 범위와 남아 있는 민감 정보를 확인합니다.</p>
+<a class="concept-question" href="#question-27-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<ol>
+<li>원본 파일을 보관하고 분석은 사본으로 수행합니다.</li>
+<li>SHA-256 해시, 파일 크기, 수집자, 수집 시각·타임존을 기록합니다.</li>
+<li>수집 지점, 인터페이스, 도구 버전, 캡처 필터, snaplen, 드롭 여부를 기록합니다.</li>
+<li>관측한 프레임 번호·5-tuple·시각을 적습니다.</li>
+<li>필터·그래프 설정·명령을 함께 저장해 재현성을 확보합니다.</li>
+<li>사실·가설·확신 수준·반대 근거·추가 조사·영향 범위를 분리합니다.</li>
+</ol>
+<div class="codebox">
+<div class="codehead">
+<span>PowerShell · 파일 해시</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>Get-FileHash .\case-original.pcapng -Algorithm SHA256</code>
+</pre>
+</div>
+<div class="codebox">
+<div class="codehead">
+<span>복사해서 쓰는 보고서 양식</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>사건명 / 조사 목적:
+수집 위치 / 인터페이스 / 도구 버전:
+수집 시작~종료 / 타임존 / 시계 오차:
+파일명 / 크기 / SHA-256:
+필터 / snaplen / 드롭 / 양방향 여부:
+재현 동작과 시각:
+관찰 사실 (프레임, 시각, 주소, 필드):
+가설 A와 근거 / 가설 B와 근거:
+판단 및 확신 수준:
+미확인 사항 / 분석 한계:
+권고 조치 / 담당 / 재검증 기준:</code>
+</pre>
+</div>
+<aside class="box tip">
+<strong>해시의 의미</strong>
+<p>해시는 이후 파일의 동일성을 비교하는 데 도움을 줍니다. 해시 하나만으로 수집 시각·작성자·내용의 진실성까지 증명하지는 못합니다. 수집 과정과 인수인계 기록이 함께 있어야 합니다.</p>
+</aside>
+<h3>공유 전에 확인</h3>
+<ul>
+<li>인증 헤더·쿠키·토큰·메일·파일 내용·개인정보가 포함되는가?</li>
+<li>pcapng 주석·이름 해석 정보·복호화 키가 들어 있는가?</li>
+<li>IP만 바꾸어도 URL·DNS·payload에 식별 정보가 남지 않는가?</li>
+<li>필요 범위만 복사본으로 공유했고 원본은 별도로 보존했는가?</li>
+</ul>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>파일 C를 보고서로 쓰기</h3>
+<p>
+<b>준비</b> · 파일 C, 위 양식</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>SHA-256은 파일의 바이트가 같은지 비교하는 해시입니다. 같은 해시가 있다고 그 파일이 무해하다는 뜻은 아닙니다. 보고서는 파일·수집 조건·프레임·시각·계산식·한계를 함께 남겨 다른 사람이 재현할 수 있게 만듭니다.</p>
+</aside>
+<ol>
+<li>원본 해시를 계산합니다.</li>
+<li>연결 완료·HTTP 요청·응답 프레임을 적습니다.</li>
+<li>650ms를 정확한 단위로 기록합니다.</li>
+<li>서버 내부 원인 미확인이라는 한계를 명시합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>다른 분석가가 같은 파일을 열어 같은 시각과 필드를 찾을 수 있어야 합니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · “느리다” 대신 비교 기준·측정 구간·관측값을 쓰세요.</p>
+<p>
+<b>생각할 문제</b> · 해시가 같으면 안전한 파일인가요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. 내용의 동일성만 비교할 수 있으며 악성 여부를 보증하지 않습니다.</p>
+</div>
+</details>
+</section>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-27-2" data-key="26-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-27-concept-1">다른 사람이 같은 근거를 찾게 씁니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 보고서에 꼭 필요한 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q26-1" value="0">
+<span>스크린샷 색 설명만</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q26-1" value="1">
+<span>프레임·시각·필터·수집 조건·한계</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-27-3" data-key="26-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-27-concept-2">민감한 정보는 IP 헤더에만 있지 않습니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. IP 주소만 익명화하면 모든 민감 정보가 사라지는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q26-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q26-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="26">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

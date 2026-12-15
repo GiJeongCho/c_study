@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 29 · 빠르다·느리다를 숫자로 말하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws29">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 06 · 전문가 분석 실험</p>
+  <div class="bignum">29</div>
+  <h1>빠르다·느리다를 숫자로 말하기</h1>
+  <p class="lede">속도와 왕복 시간을 단위에 맞게 계산한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws28.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s29-1">
+<span class="num">29-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>대역폭</dt>
+<dd>일정 시간에 전달할 수 있는 양의 크기</dd>
+</div>
+<div>
+<dt>RTT</dt>
+<dd>관측 왕복 시간</dd>
+</div>
+<div>
+<dt>BDP</dt>
+<dd>대역폭과 RTT를 곱한 값</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-29-concept-0">
+<h2 id="s29-2">
+<span class="num">29-2</span>쉽게 풀어 읽기</h2>
+<p>초보 단계에서 익힌 시간과 바이트가 성능 분석에서도 필요합니다. 먼저 단위를 맞추고 계산해야 합니다.</p>
+<p>100Mbps는 초당 100,000,000비트입니다. 50ms는 0.050초입니다. 곱하면 5,000,000비트이고 8로 나누면 625,000바이트입니다.</p>
+<p>이 계산 하나로 실제 처리량을 확정하지는 않습니다. 손실·앱 속도·보낼 수 있는 양 같은 여러 제한을 함께 확인합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 31 · 회선 속도와 왕복 시간의 곱</div>
+<div class="diagram-scroll" tabindex="0" aria-label="회선 속도와 왕복 시간의 곱 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 392" role="img" aria-labelledby="fig-25-title fig-25-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-25-title">회선 속도와 왕복 시간의 곱</title>
+<desc id="fig-25-desc">Mbps의 b는 비트입니다. 밀리초를 초로 바꾸고 마지막에 8로 나누어 바이트로 환산합니다. 이 값 하나가 실제 처리량을 결정하지는 않습니다.</desc>
+<defs>
+<marker id="fig-25-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="392" rx="12" fill="#fbfdfb"/>
+<text x="35" y="38" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">BDP를 계산하는 단위 계단</text>
+<rect x="35" y="64" width="650" height="59" rx="12" fill="#e9f3ee" stroke="#b9d6ce"/>
+<text x="55" y="100" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">100Mbps</text>
+<text x="650" y="100" font-size="19" fill="#203e49" text-anchor="end" font-weight="400">100,000,000 bit / 초</text>
+<path d="M 360 125 L 360 138" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-25-arrow)"/>
+<rect x="35" y="141" width="650" height="59" rx="12" fill="#e9f3ee" stroke="#b9d6ce"/>
+<text x="55" y="177" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">50ms</text>
+<text x="650" y="177" font-size="19" fill="#203e49" text-anchor="end" font-weight="400">0.050초</text>
+<path d="M 360 202 L 360 215" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-25-arrow)"/>
+<rect x="35" y="218" width="650" height="59" rx="12" fill="#e9f3ee" stroke="#b9d6ce"/>
+<text x="55" y="254" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">대역폭 × RTT</text>
+<text x="650" y="254" font-size="19" fill="#203e49" text-anchor="end" font-weight="400">5,000,000 bit</text>
+<path d="M 360 279 L 360 292" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-25-arrow)"/>
+<rect x="35" y="295" width="650" height="59" rx="12" fill="#fff0dc" stroke="#b9d6ce"/>
+<text x="55" y="331" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">bit ÷ 8 → byte</text>
+<text x="650" y="331" font-size="19" fill="#203e49" text-anchor="end" font-weight="400">625,000 byte</text>
+</svg>
+</div>
+<figcaption>Mbps의 b는 비트입니다. 밀리초를 초로 바꾸고 마지막에 8로 나누어 바이트로 환산합니다. 이 값 하나가 실제 처리량을 결정하지는 않습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>10Mbps × 0.100초 = 1,000,000비트 = 125,000바이트입니다. “밀리초를 초로, 비트를 바이트로” 두 변환을 따로 씁니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>그림의 단위 변환을 한 줄씩 읽습니다.</li>
+<li>다른 예제 10Mbps와 100ms를 계산합니다.</li>
+<li>한 번의 좋은 결과만으로 개선을 확정하지 말고 반복 조건을 정합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s29-3">
+<span class="num">29-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-29-1" data-key="28-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-29-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 8비트는 몇 바이트인가요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q28-0" value="0">
+<span>1바이트</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q28-0" value="1">
+<span>8바이트</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="28">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-29-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>BDP는 단위를 맞춘 곱셈입니다</h4>
+<p>BDP는 대역폭과 RTT의 곱입니다. 100Mbps는 100,000,000bit/s이고 50ms는 0.050s입니다. 곱하면 5,000,000bit, 바이트로 바꾸려면 8로 나누어 625,000byte입니다. 여기서는 십진 접두어 Mbps를 사용합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>연습: 10Mbps × 0.100s = 1,000,000bit = 125,000byte. 먼저 초 단위를 맞추고 마지막에 비트에서 바이트로 바꿉니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 이론적인 비행 중 데이터량 기준이지 실제 속도의 보증은 아닙니다. 손실·앱 속도·윈도우·혼잡 제어 등이 함께 영향을 줍니다.</p>
+<a class="concept-question" href="#question-29-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-29-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>TLS 지문은 분류 단서입니다</h4>
+<p>TLS 지문은 핸드셰이크의 특성을 요약해 클라이언트 계열을 분류하는 데 쓰이는 단서입니다. 서로 다른 앱이 같은 TLS 라이브러리를 쓰면 비슷할 수 있고, 같은 앱도 업데이트나 설정·프록시 때문에 달라질 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>같은 브랜드 가방을 들었다고 같은 사람이라고 확정하지 못하는 것처럼, 같은 지문이 같은 프로그램이나 같은 사용자의 증명은 아닙니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 반복 실험도 한 번의 성공만으로 끝내지 않습니다. 원래 문제 조건에서 여러 번 재검증해야 일시적 변동과 개선을 구분할 수 있습니다.</p>
+<a class="concept-question" href="#question-29-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<h3>TCP 성능을 더 깊이 보기</h3>
+<p>TCP Stream Graphs에서 Time Sequence·Throughput·Round Trip Time을 방향별로 확인합니다. 일정 시간 동안 sequence가 멈춘 구간과 재전송·윈도우 변화를 맞춰 봅니다. 대역폭 지연 곱(BDP)은 대역폭 × RTT입니다. 예를 들어 100Mbps × 0.050초 = 5Mbit = 625,000바이트입니다. 충분한 데이터와 윈도우 없이 이론상 회선 속도를 채우기 어렵지만, BDP 하나로 원인을 확정하지 않습니다.</p>
+<h3>다른 영역으로 확장</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>영역</th>
+<th>관찰 출발점</th>
+<th>주의할 한계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>802.11 무선</td>
+<td>채널·RSSI·Retry·관리 프레임</td>
+<td>모니터 모드·어댑터·암호화·채널 누락</td>
+</tr>
+<tr>
+<td>VoIP / RTP</td>
+<td>SIP 신호·RTP 시퀀스·지터</td>
+<td>SRTP 암호화·관측 지터와 사용자 체감 차이</td>
+</tr>
+<tr>
+<td>SMB / 파일 공유</td>
+<td>연결·요청/응답·상태 코드</td>
+<td>SMB 암호화 및 인증 정보 취급</td>
+</tr>
+<tr>
+<td>데이터베이스</td>
+<td>쿼리 타이밍·응답·연결 재사용</td>
+<td>TLS·압축·다중화·서버 실행 계획 필요</td>
+</tr>
+<tr>
+<td>산업·IoT</td>
+<td>정상 명령 주기·장비 역할</td>
+<td>읽기 중심 관찰, 운영 장비에 임의 패킷 전송 금지</td>
+</tr>
+<tr>
+<td>커스텀 프로토콜</td>
+<td>문서·매직 바이트·길이·재조립</td>
+<td>추측 Decode As와 실제 해석을 구분</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>고급 분석가의 실험 설계</h3>
+<ol>
+<li>정상 상태의 같은 업무 흐름을 기준선으로 확보합니다.</li>
+<li>하나의 변수만 바꿉니다. 예: 동일 요청, 다른 경로.</li>
+<li>여러 번 측정하고 중앙값·분포·꼬리 지연을 봅니다.</li>
+<li>패킷·앱 로그·운영체제 지표를 같은 타임라인에 맞춥니다.</li>
+<li>원인 후보를 제거하는 실험을 설계하고 변경 전후를 검증합니다.</li>
+</ol>
+<details>
+<summary>심화 · TLS 지문과 탐지 규칙</summary>
+<div class="detail-body">
+<p>핸드셰이크 특성이나 지문은 클라이언트 계열을 분류하는 단서입니다. 라이브러리 업데이트·프록시·설정 변경으로 달라질 수 있고 서로 다른 앱이 같은 지문을 공유할 수 있습니다. 지문 하나를 신원 증명으로 취급하지 않습니다. 필드 지원과 지문 구현은 버전별 공식 참조를 확인하고 정상 기준선에서 오탐률을 평가하세요.</p>
+</div>
+</details>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>성능 가설 실험 설계</h3>
+<p>
+<b>준비</b> · 실제 패킷 전송 없이 종이에 설계</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>검증은 후보마다 예측되는 다른 증거를 찾는 일입니다. 윈도우 문제라면 광고 윈도우, 손실 문제라면 SEQ/ACK 흐름, MTU 문제라면 크기 의존성과 ICMP 오류 등을 비교합니다. 한 번 성공한 결과는 일시적 변동일 수 있어 원래 문제 조건에서 반복 측정합니다.</p>
+</aside>
+<ol>
+<li>“작은 요청은 빠르고 큰 다운로드만 느리다”를 문제로 씁니다.</li>
+<li>수신 윈도우·손실·MTU·서버 공급 속도 네 후보를 적습니다.</li>
+<li>각 후보를 지지하거나 약화할 패킷 증거를 한 가지씩 적습니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>단일 경고가 아니라 구별 가능한 가설과 검증 계획이 만들어져야 합니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 모든 후보에 “재전송 보기”만 적었다면 원인별 구분 조건을 더 추가합니다.</p>
+<p>
+<b>생각할 문제</b> · 한 번 빠르게 나왔다면 문제가 해결된 것일까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>일시적인 변동일 수 있습니다. 같은 조건에서 반복 측정하고 원래 장애 재현 조건까지 확인해야 합니다.</p>
+</div>
+</details>
+</section>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-29-2" data-key="28-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-29-concept-1">BDP는 단위를 맞춘 곱셈입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 100Mbps 회선과 RTT 50ms의 BDP는 약?</legend>
+<label class="quiz-option">
+<input type="radio" name="q28-1" value="0">
+<span>625바이트</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q28-1" value="1">
+<span>625,000바이트</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q28-1" value="2">
+<span>50,000,000바이트</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-29-3" data-key="28-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-29-concept-2">TLS 지문은 분류 단서입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. TLS 지문은 프로그램의 확실한 신분증인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q28-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q28-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="28">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

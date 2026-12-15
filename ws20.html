@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 20 · HTTPS: 내용에 자물쇠 걸기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws20">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 03 · 정상 대화 익히기</p>
+  <div class="bignum">20</div>
+  <h1>HTTPS: 내용에 자물쇠 걸기</h1>
+  <p class="lede">겉에서 보이는 정보와 숨긴 내용을 나눈다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws19.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s20-1">
+<span class="num">20-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>TLS</dt>
+<dd>통신 내용을 보호하는 기술</dd>
+</div>
+<div>
+<dt>암호화</dt>
+<dd>키 없이 내용을 읽기 어렵게 바꾸는 것</dd>
+</div>
+<div>
+<dt>세션 키</dt>
+<dd>해당 통신 내용을 보호하는 비밀 자료</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-20-concept-0">
+<h2 id="s20-2">
+<span class="num">20-2</span>쉽게 풀어 읽기</h2>
+<p>HTTPS는 웹 통신 내용을 보호합니다. 봉투 밖 배송 정보는 보여도 안의 편지는 잠겨 있는 모습을 생각하세요.</p>
+<p>패킷의 주소·크기·시간을 관찰할 수 있어도 웹 경로·인증 정보·본문은 암호화되어 안 보일 수 있습니다.</p>
+<p>Follow Stream은 대화를 모아 보여주는 기능입니다. 그것만 누른다고 암호가 저절로 풀리지는 않습니다. 복호화 실습은 본인 테스트 환경과 같은 세션의 적절한 키 자료가 필요합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 22 · TLS: 보이는 겉과 숨겨진 속</div>
+<div class="diagram-scroll" tabindex="0" aria-label="TLS: 보이는 겉과 숨겨진 속 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 405" role="img" aria-labelledby="fig-18-title fig-18-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-18-title">TLS: 보이는 겉과 숨겨진 속</title>
+<desc id="fig-18-desc">SNI 같은 일부 핸드셰이크 정보는 조건에 따라 보이지만 ECH 등으로 숨겨질 수 있습니다. Follow Stream만으로 복호화되는 것은 아닙니다.</desc>
+<defs>
+<marker id="fig-18-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="405" rx="12" fill="#fbfdfb"/>
+<text x="35" y="38" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">HTTPS를 택배 상자에 비유하면</text>
+<rect x="55" y="67" width="610" height="210" rx="12" fill="#e9eff7" stroke="#acc2d2"/>
+<text x="85" y="102" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">바깥 운송 정보</text>
+<text x="85" y="132" font-size="18" fill="#203e49" text-anchor="start" font-weight="400">관측 위치의 IP · 포트 · 패킷 길이 · 시간</text>
+<rect x="86" y="157" width="548" height="94" rx="12" fill="#fff0dc" stroke="#d7b989"/>
+<text x="360" y="192" font-size="21" fill="#203e49" text-anchor="middle" font-weight="700">암호화된 내부 내용</text>
+<text x="360" y="226" font-size="18" fill="#203e49" text-anchor="middle" font-weight="400">HTTP 경로 · 인증 헤더 · 본문 등</text>
+<path d="M 360 283 L 360 316" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-18-arrow)"/>
+<text x="360" y="347" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">같은 세션의 키 로그 + 필요한 패킷 + 올바른 설정</text>
+<text x="360" y="378" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">조건이 맞을 때만 내부 데이터를 해석할 수 있습니다.</text>
+</svg>
+</div>
+<figcaption>SNI 같은 일부 핸드셰이크 정보는 조건에 따라 보이지만 ECH 등으로 숨겨질 수 있습니다. Follow Stream만으로 복호화되는 것은 아닙니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>암호화된 500바이트를 봤다는 것과 그 안의 비밀번호를 읽었다는 것은 다릅니다. 크기와 내용을 구분합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>그림에서 바깥 정보와 잠긴 안쪽을 나눕니다.</li>
+<li>키 없이 볼 수 있는 것 두 개를 말합니다.</li>
+<li>암호화 때문에 판단하지 못하는 것을 적습니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s20-3">
+<span class="num">20-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-20-1" data-key="19-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-20-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. Follow TCP Stream을 누르면 HTTPS 내용이 항상 풀리나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q19-0" value="0">
+<span>아니요</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q19-0" value="1">
+<span>항상 풀립니다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="19">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-20-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>서버 개인키와 세션 키는 같은 물건이 아닙니다</h4>
+<p>서버 개인키는 서버 인증 등에 쓰이는 장기 비밀이고, 세션 키는 실제 연결의 데이터를 보호하는 비밀 자료입니다. 현대 (EC)DHE 키 교환과 TLS 1.3에서는 서버 개인키만 안다고 저장된 통신이 자동으로 복호화되지 않습니다. 지원되는 앱의 같은 세션 키 로그와 필요한 패킷 등이 있어야 합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>서버의 신분증 열쇠를 얻는 것과 그날 그 연결에서 만든 일회용 자물쇠의 열쇠를 얻는 것을 구분해 생각하세요. 이 비유는 역할 구분용이지 실제 암호 절차 전체는 아닙니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 구형 RSA 키 교환의 제한된 복호화 조건을 모든 TLS에 일반화하지 마세요. 이 문제의 핵심은 본문에서 먼저 배웁니다.</p>
+<a class="concept-question" href="#question-20-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-20-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>HTTP 버전과 운반 계층을 구별합니다</h4>
+<p>HTTPS의 HTTP/1.1과 HTTP/2는 흔히 TLS/TCP 위에서 동작합니다. HTTP/3는 QUIC 위에서 동작하고 QUIC은 UDP를 사용합니다. 따라서 tcp.port == 443이라는 TCP 전용 필터는 UDP 기반 HTTP/3를 포함하지 않습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>TCP 443만 보여달라는 요청은 “UDP는 보여주지 말라”는 조건도 포함합니다. QUIC을 조사할 때는 quic과 UDP 흐름을 함께 확인합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · UDP 443이라고 전부 QUIC으로 확정하지 않습니다. 프로토콜 해석과 실제 흐름을 보세요.</p>
+<a class="concept-question" href="#question-20-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>TLS는 통신 내용을 보호합니다. 키가 없는 캡처에서 보이는 주소·크기·시간과, 암호화된 URL 경로·헤더·본문을 구분하세요. <b>Follow TCP Stream은 암호를 자동으로 푸는 버튼이 아닙니다.</b>
+</p>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>tls
+tls.handshake.type == 1
+tls.handshake.type == 2
+tls.handshake.extensions_server_name
+quic
+udp.port == 443</code>
+</pre>
+</div>
+<aside class="box tip">
+<strong>관측 가능성의 한계</strong>
+<p>SNI는 보이는 경우 접속 이름의 단서가 되지만 ECH 등으로 숨겨질 수 있습니다. TLS 1.3의 인증서 메시지는 일반적으로 암호화됩니다. 포트 443이나 TLS 핸드셰이크만으로 실제 HTTP 성공·사용자 인증 성공을 단정하지 않습니다.</p>
+</aside>
+<h3>내 테스트 브라우저로 복호화 연습하기</h3>
+<ol>
+<li>자신이 관리하는 테스트 브라우저와 테스트 계정만 사용합니다. 일반 개인 세션과 분리합니다.</li>
+<li>브라우저 프로세스를 완전히 종료합니다. 실행 중인 기존 프로세스로 열리면 새 환경 변수가 반영되지 않을 수 있습니다.</li>
+<li>새 PowerShell 창에서 아래처럼 프로세스 범위 SSLKEYLOGFILE을 설정한 후 그 창에서 브라우저를 실행합니다.</li>
+<li>키 로그 파일이 생성되는지 확인합니다. 브라우저 빌드·정책이 지원하지 않으면 생성되지 않을 수 있습니다.</li>
+<li>Wireshark Edit → Preferences → Protocols → TLS의 (Pre)-Master-Secret log filename에 파일을 지정합니다.</li>
+<li>캡처 시작 후 테스트 HTTPS 페이지를 열고 중지합니다. http2 또는 http 등으로 복호화 결과를 확인합니다.</li>
+<li>테스트를 마치면 브라우저를 닫고 환경 변수를 제거합니다. 키 파일은 접근을 제한해 관리합니다.</li>
+</ol>
+<div class="codebox">
+<div class="codehead">
+<span>PowerShell · 직접 실행하는 선택 실습</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>$env:SSLKEYLOGFILE = &quot;$env:TEMP\ws-training-keys.log&quot;
+# 실제 설치된 브라우저 실행 파일 경로로 수정 후 실행
+&amp; &quot;C:\Program Files\Mozilla Firefox\firefox.exe&quot;
+# 브라우저를 종료한 뒤 이 PowerShell 세션에서 제거
+Remove-Item Env:SSLKEYLOGFILE</code>
+</pre>
+</div>
+<p>위 코드는 키 로그 파일을 삭제하지 않습니다. 학습 후에는 해당 테스트 키 파일만 보관 정책에 따라 처리하세요. 브라우저가 생성한 키와 같은 세션의 패킷이 있어야 합니다. 누락된 핸드셰이크·재조립 설정·잘못된 키 파일도 실패 원인입니다.</p>
+<details>
+<summary>심화 · 서버 개인키만 있으면 되는가?</summary>
+<div class="detail-body">
+<p>현대의 (EC)DHE 키 교환과 TLS 1.3은 서버 개인키만으로 과거 세션을 복호화하는 방식이 적용되지 않습니다. 세션 키 자료가 필요합니다. RSA 개인키 방식은 제한된 구형 RSA 키 교환 조건에서만 가능합니다. pcapng에는 복호화 비밀이 포함될 수 있으므로 공유 전에 확인하세요.</p>
+</div>
+</details>
+<p class="source">공식 참고 · <a href="https://wiki.wireshark.org/TLS" target="_blank" rel="noopener noreferrer">TLS 복호화와 키 로그 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-20-2" data-key="19-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-20-concept-1">서버 개인키와 세션 키는 같은 물건이 아닙니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. TLS 1.3 캡처와 서버 개인키만 있으면 항상 복호화되는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q19-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q19-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-20-3" data-key="19-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-20-concept-2">HTTP 버전과 운반 계층을 구별합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. tcp.port == 443만으로 HTTP/3를 볼 수 있나?</legend>
+<label class="quiz-option">
+<input type="radio" name="q19-2" value="0">
+<span>일반적으로 그렇다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q19-2" value="1">
+<span>일반적으로 아니다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="19">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

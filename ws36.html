@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 36 · 최종 시험: 근거로 설명하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws36">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 07 · 실습과 종합 평가</p>
+  <div class="bignum">36</div>
+  <h1>최종 시험: 근거로 설명하기</h1>
+  <p class="lede">원인 후보와 확인 방법까지 제시한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws35.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s36-1">
+<span class="num">36-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>관찰값</dt>
+<dd>직접 읽거나 계산한 값</dd>
+</div>
+<div>
+<dt>대안</dt>
+<dd>다른 가능한 설명</dd>
+</div>
+<div>
+<dt>재검증</dt>
+<dd>같은 조건으로 다시 확인하기</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-36-concept-0">
+<h2 id="s36-2">
+<span class="num">36-2</span>쉽게 풀어 읽기</h2>
+<p>전문가 훈련의 목표는 멋진 결론 한 줄이 아닙니다. 관찰과 원인을 구분하고, 다른 설명을 검토하고, 필요한 다음 자료를 제시하는 것입니다.</p>
+<p>아래 종합 과제는 웹 지연·접속 실패·주기적 통신·ARP 사례를 다룹니다. 각 과제에 번호·시각·계산·한계를 넣어 보세요.</p>
+<p>한 번 통과했다고 모든 실무를 끝낸 것은 아닙니다. 다른 데이터에서 같은 방법을 적용하고, 다른 사람이 검토할 수 있게 기록하는 연습을 반복합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 38 · 보고서 한 문장을 완성하는 네 조각</div>
+<div class="diagram-scroll" tabindex="0" aria-label="보고서 한 문장을 완성하는 네 조각 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" role="img" aria-labelledby="fig-28-title fig-28-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-28-title">보고서 한 문장을 완성하는 네 조각</title>
+<desc id="fig-28-desc">결론만 맞히기보다 다른 사람이 같은 근거로 확인할 수 있도록 쓰는 연습입니다.</desc>
+<defs>
+<marker id="fig-28-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="368" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">대상·조건</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">어느 파일 · 어느 지점 · 어느 시간 범위인가?</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-28-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">관찰 근거</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">어느 프레임의 어떤 필드가 무엇을 보여주나?</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-28-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">판단의 범위</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">말할 수 있는 것과 아직 모르는 것은 무엇인가?</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-28-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">다음 확인</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">어떤 자료를 누가 확인하면 가설을 구별할까?</text>
+</svg>
+</div>
+<figcaption>결론만 맞히기보다 다른 사람이 같은 근거로 확인할 수 있도록 쓰는 연습입니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>“SYN만 반복됨”은 관찰입니다. “서버 정지 가능성”은 가설입니다. “서버 측 캡처와 리스닝 상태 확인”은 다음 검증입니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>아래 종합 과제를 답안 없이 먼저 풉니다.</li>
+<li>모범 답안과 근거·한계를 비교합니다.</li>
+<li>다른 사람이 재현할 수 있도록 보고서를 고칩니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s36-3">
+<span class="num">36-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-36-1" data-key="35-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-36-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 좋은 분석 보고서가 함께 담아야 하는 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q35-0" value="0">
+<span>확인한 사실과 아직 모르는 점</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q35-0" value="1">
+<span>단정적인 결론만</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="35">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-36-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>확실하지 않은 부분도 정확히 쓸 수 있습니다</h4>
+<p>관찰이 확실해도 원인이 하나로 정해지지 않을 수 있습니다. 결론에는 확인한 사실과 남은 후보, 판단의 범위, 다음 확인을 함께 적습니다. 이것은 무책임한 회피가 아니라 증거가 허용하는 정확한 표현입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>“650ms 응답 대기 관측, 서버 내부 지연 원인은 미확인, 앱/프록시 로그 대조 필요”처럼 씁니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · “원인 불명” 한마디로 끝내지 않고 어떤 자료가 가설을 구별할지 구체적으로 제안합니다.</p>
+<a class="concept-question" href="#question-36-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-36-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>실력은 재현 가능한 설명으로 확인합니다</h4>
+<p>외운 필터 수보다 같은 파일을 본 다른 사람이 같은 프레임·시각·값을 찾아 결론을 검산할 수 있는지가 중요합니다. 원본과 분석 조건을 남기고 반대 근거도 검토해야 합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>동료에게 원본, 필터, 시간 표시 기준, 관련 번호를 주었을 때 같은 650ms를 계산한다면 결과의 재현성이 높아집니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · “내 화면에 그렇게 보였다”에서 멈추지 마세요. 수집 위치·누락·암호화 같은 한계도 공유합니다.</p>
+<a class="concept-question" href="#question-36-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<h3>과제 1 · 웹이 느리다 (30점)</h3>
+<p>파일 C로 고객에게 보낼 8줄 보고서를 작성하세요. 연결 완료, 요청 시각, 응답 시작, ACK 시각을 포함하고 서버 CPU가 원인이라고 단정하지 마세요.</p>
+<details>
+<summary>모범 보고서</summary>
+<div class="detail-body">
+<div class="codebox">
+<div class="codehead">
+<span>모범 답안</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>대상: 합성 파일 03-http-delay.pcap, 단일 관측 지점.
+연결: 192.0.2.10:50000 → 192.0.2.20:80, TCP stream 0.
+연결 완료: #3, 상대 시각 0.040초.
+요청: #4, 0.050초, GET /hello, Host portal.example.
+요청 ACK: #5, 0.070초. 요청 후 20ms에 확인됨.
+응답: #6, 0.700초, HTTP 200. 요청부터 650ms.
+판단: 관측상 요청 후 응답 대기 구간이 연결 시작 구간보다 김.
+한계/후속: 서버 처리 원인 미확정. 서버·프록시 로그 및 양측 캡처와 대조.</code>
+</pre>
+</div>
+</div>
+</details>
+<h3>과제 2 · 접속 장애 (25점)</h3>
+<p>파일 E의 두 대상에 대해 관찰·가설 두 개·다음 검증을 작성하세요. “방화벽 차단 확정”, “서버 다운 확정”이라는 표현을 증거 없이 쓰지 마세요.</p>
+<details>
+<summary>채점 포인트</summary>
+<div class="detail-body">
+<ul>
+<li>10점: .20은 응답 미관측, .30은 RST/ACK 관측으로 구분.</li>
+<li>10점: .20의 경로 드롭·서버 미응답·수집 한계, .30의 닫힌 포트·중간 거절 등 대안 가설.</li>
+<li>5점: 서버 리스닝 상태·방화벽 로그·서버 측 캡처 등 구체적인 다음 확인.</li>
+</ul>
+</div>
+</details>
+<h3>과제 3 · 비콘 의심 (25점)</h3>
+<p>파일 F를 분석해 보안팀에 전달할 조사 메모를 작성하세요. 확신 수준, 정상 대안 두 가지, 요청할 추가 자료 세 가지를 포함하세요.</p>
+<details>
+<summary>채점 포인트</summary>
+<div class="detail-body">
+<ul>
+<li>10점: 6회·10초 주기·이름·응답 주소를 정확히 기록.</li>
+<li>5점: 정상 에이전트/헬스체크 등 대안.</li>
+<li>5점: 프로세스·서비스/배포 이력·DNS/보안 로그 요청.</li>
+<li>5점: 주기성 관측과 침해 판정을 분리.</li>
+</ul>
+</div>
+</details>
+<h3>과제 4 · 원래 ARP 사례 (20점)</h3>
+<p>192.0.2.111, .127 브로드캐스트 항목, .255/.127 ping timeout을 보고 무엇을 알 수 있는지와 다음 확인을 작성하세요.</p>
+<details>
+<summary>채점 포인트</summary>
+<div class="detail-body">
+<ul>
+<li>5점: /25로 단정하지 않음.</li>
+<li>5점: 브로드캐스트 ping timeout은 장애 확정 근거가 아님.</li>
+<li>5점: ipconfig /all로 마스크·게이트웨이 확인.</li>
+<li>5점: 선택 NIC에서 승인된 단일 대상 요청/응답을 관찰하고 캐시와 생존을 구분.</li>
+</ul>
+</div>
+</details>
+<aside class="box tip">
+<strong>자기 평가 기준</strong>
+<p>80점 이상: 근거를 가지고 기본 사례를 설명하는 단계. 60~79점: 시간·계층·필터 범위를 다시 점검. 60점 미만: 파일 A~C부터 다시 반복. 이 점수는 교안 내 학습 기준이며 자격·실무 역량 인증이 아닙니다.</p>
+</aside>
+<h3>다음 6주 훈련</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>주차</th>
+<th>연습</th>
+<th>남길 산출물</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1주</td>
+<td>ARP·ICMP·DNS 정상 패턴 반복</td>
+<td>패킷별 역할 한 줄 노트</td>
+</tr>
+<tr>
+<td>2주</td>
+<td>TCP 흐름·번호 계산·종료</td>
+<td>5개 연결 타임라인</td>
+</tr>
+<tr>
+<td>3주</td>
+<td>HTTP·TLS·암호화 한계</td>
+<td>지연 구간 비교표</td>
+</tr>
+<tr>
+<td>4주</td>
+<td>수집 품질·통계·오프로딩</td>
+<td>정상/이상 비교 보고서</td>
+</tr>
+<tr>
+<td>5주</td>
+<td>보안 가설·반증·로그 연결</td>
+<td>증거와 추정 분리 보고서</td>
+</tr>
+<tr>
+<td>6주</td>
+<td>종합 과제 재풀이·동료 검토</td>
+<td>다른 사람이 재현한 분석 기록</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-36-2" data-key="35-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-36-concept-1">확실하지 않은 부분도 정확히 쓸 수 있습니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 좋은 보고서의 결론은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q35-1" value="0">
+<span>항상 원인을 하나로 단정한다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q35-1" value="1">
+<span>증거가 허용하는 범위와 미확인 사항을 함께 쓴다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-36-3" data-key="35-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-36-concept-2">실력은 재현 가능한 설명으로 확인합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 패킷 분석 실력을 확인하는 가장 좋은 방법은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q35-2" value="0">
+<span>필터 개수 암기</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q35-2" value="1">
+<span>다른 사람이 같은 근거로 결론을 재현할 수 있는지 확인</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="35">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

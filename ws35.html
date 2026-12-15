@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 35 · 내 PC에서 같은 장면 만들어 보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws35">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 07 · 실습과 종합 평가</p>
+  <div class="bignum">35</div>
+  <h1>내 PC에서 같은 장면 만들어 보기</h1>
+  <p class="lede">한 번에 한 가지 행동만 재현한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws34.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s35-1">
+<span class="num">35-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>재현</dt>
+<dd>같은 현상을 다시 만들어 관찰하기</dd>
+</div>
+<div>
+<dt>로컬 서버</dt>
+<dd>내 PC에서 실행하는 테스트 서버</dd>
+</div>
+<div>
+<dt>종료</dt>
+<dd>실습 후 실행 중인 프로그램 멈추기</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-35-concept-0">
+<h2 id="s35-2">
+<span class="num">35-2</span>쉽게 풀어 읽기</h2>
+<p>샘플을 이해한 뒤에는 자신의 허가된 환경에서 같은 장면을 만들어 봅니다. 준비 → 캡처 → 행동 한 번 → 중지 → 분석 순서입니다.</p>
+<p>한 번에 여러 사이트를 열고 여러 명령을 실행하면 무엇이 만든 패킷인지 헷갈립니다. 첫 실습은 한 행동만 합니다.</p>
+<p>로컬 HTTP 실습의 서버는 내 PC 안에서 실행합니다. 마치면 서버를 실행한 터미널에서 Ctrl+C로 끝냅니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 37 · 로컬 HTTP는 PC 안에서 오간다</div>
+<div class="diagram-scroll" tabindex="0" aria-label="로컬 HTTP는 PC 안에서 오간다 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="img" aria-labelledby="fig-27-title fig-27-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-27-title">로컬 HTTP는 PC 안에서 오간다</title>
+<desc id="fig-27-desc">요청과 서버가 같은 PC 안에 있으므로 루프백 캡처가 필요합니다. 테스트 서버는 마친 뒤 Ctrl+C로 종료합니다.</desc>
+<defs>
+<marker id="fig-27-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="360" rx="12" fill="#fbfdfb"/>
+<rect x="30" y="25" width="660" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="42" y="42" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 57 64 L 57 72" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 47 72 L 67 72" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="82" y="59" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">같은 컴퓨터</text>
+<text x="82" y="85" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">127.0.0.1 / 루프백</text>
+<rect x="60" y="150" width="235" height="95" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="177" y="190" font-size="21" fill="#203e49" text-anchor="middle" font-weight="700">curl / 브라우저</text>
+<text x="177" y="219" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">요청하는 프로그램</text>
+<rect x="425" y="150" width="235" height="95" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="542" y="190" font-size="19" fill="#203e49" text-anchor="middle" font-weight="700">Python HTTP 서버</text>
+<text x="542" y="219" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">127.0.0.1:8000</text>
+<path d="M 300 176 L 420 176" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-27-arrow)"/>
+<path d="M 420 220 L 300 220" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-27-arrow)"/>
+<text x="360" y="285" font-size="20" fill="#203e49" text-anchor="middle" font-weight="700">루프백 인터페이스에서 관찰</text>
+<text x="360" y="330" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">Wi-Fi로 밖에 나가지 않으므로 물리 NIC에서 안 보일 수 있음</text>
+</svg>
+</div>
+<figcaption>요청과 서버가 같은 PC 안에 있으므로 루프백 캡처가 필요합니다. 테스트 서버는 마친 뒤 Ctrl+C로 종료합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>테스트 서버는 터미널 A, 요청은 터미널 B에서 실행합니다. 터미널 B를 닫았다고 A의 서버까지 종료되지는 않습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>아래 실무 설명에서 L1부터 하나만 선택합니다.</li>
+<li>해당 행동의 시각을 적고 캡처합니다.</li>
+<li>사용한 테스트 프로그램을 종료하고 결과를 저장합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s35-3">
+<span class="num">35-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-35-1" data-key="34-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-35-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 한 번에 여러 행동을 섞지 않는 이유는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q34-0" value="0">
+<span>어떤 행동이 패킷을 만들었는지 구분하기 위해</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q34-0" value="1">
+<span>패킷은 한 종류밖에 없기 때문에</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="34">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-35-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>127.0.0.1은 자기 PC를 가리킵니다</h4>
+<p>로컬 HTTP 실습의 curl과 Python 서버는 같은 PC에서 동작합니다. 127.0.0.1 통신은 외부 Wi-Fi로 나가는 대신 루프백 경로를 쓰므로 해당 인터페이스를 캡처해야 합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>같은 집 안에서 방끼리 편지를 건네는 것을 집 밖 도로 카메라로 찾으면 안 보이는 것과 같습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · Npcap 설치 상태에 따라 루프백 인터페이스 이름이 달라질 수 있으므로 설명과 목록을 확인합니다.</p>
+<a class="concept-question" href="#question-35-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-35-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>서버 실행과 종료를 한 쌍으로 배웁니다</h4>
+<p>python -m http.server는 실행 터미널에서 요청을 계속 기다립니다. 테스트가 끝났다면 그 서버가 실행 중인 터미널 A에서 Ctrl+C를 눌러 종료합니다. 요청을 보낸 터미널 B를 닫는 것만으로 서버가 끝나는 것은 아닙니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>시작: 터미널 A에서 서버 실행. 관찰: 터미널 B에서 curl 요청. 마침: 터미널 A에서 Ctrl+C.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 이 실습은 127.0.0.1로 바인딩해 외부 공개 없이 사용합니다. 비밀 파일이 없는 전용 폴더를 사용합니다.</p>
+<a class="concept-question" href="#question-35-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>L1 · 게이트웨이 ping 관찰</h3>
+<p>
+<b>준비</b> · 자신의 네트워크, 게이트웨이 주소 확인</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>게이트웨이는 설정에서 확인한 실제 주소를 사용합니다. ICMP 응답 정책 때문에 ping이 실패해도 HTTPS 등 다른 통신은 정상일 수 있습니다. 먼저 요청이 나갔는지와 응답·오류가 들어왔는지를 구분하고, timeout을 인터넷 단절과 같은 말로 바꾸지 않습니다.</p>
+</aside>
+<ol>
+<li>올바른 NIC에서 캡처합니다.</li>
+<li>CMD에서 ping -n 4 실제게이트웨이주소를 실행합니다.</li>
+<li>중지 후 arp or icmp로 필터링합니다.</li>
+<li>요청 전송 여부와 응답/오류 여부를 적습니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>응답이 허용되면 4쌍이 보입니다. 캐시가 있으면 ARP는 없을 수 있습니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · ICMP 제한·IPv6 사용·인터페이스 불일치를 확인합니다.</p>
+<p>
+<b>생각할 문제</b> · 4회 모두 timeout이면 인터넷 단절이 확정인가요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. ICMP 정책을 확인하고 실제 필요한 서비스의 연결을 별도로 점검합니다.</p>
+</div>
+</details>
+</section>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>L2 · 전통적인 DNS 질의 보기</h3>
+<p>
+<b>준비</b> · 조직에서 허용된 DNS 사용</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>DNS의 Transaction ID는 질의·응답을 잇는 단서이지만 반복 사용될 수 있습니다. 주소·포트·이름·유형·시각도 함께 맞춰야 합니다. 한 번의 nslookup에 A/AAAA 등 여러 질의가 보일 수 있으므로 프로그램 실행 횟수와 DNS 패킷 수가 같을 필요는 없습니다.</p>
+</aside>
+<ol>
+<li>캡처를 시작합니다.</li>
+<li>CMD에서 nslookup example.com을 한 번 실행합니다.</li>
+<li>중지 후 dns를 적용합니다.</li>
+<li>질의 이름·유형·응답·서버 주소를 기록합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>구성과 버전에 따라 여러 A/AAAA 또는 부가 질의가 나타날 수 있습니다. 고정 IP를 기대하지 마세요.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · VPN·선택 NIC·DNS 정책을 확인합니다. 제한된 환경에서는 파일 B로 대체합니다.</p>
+<p>
+<b>생각할 문제</b> · 질의와 응답은 ID만 맞으면 항상 한 쌍인가요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>ID는 재사용될 수 있습니다. 주소·포트·이름·시각도 함께 확인합니다.</p>
+</div>
+</details>
+</section>
+<h3>L3 · 인터넷 없이 로컬 HTTP 만들기</h3>
+<p>Python 3가 설치된 경우의 선택 실습입니다. 새 빈 실습 폴더를 만들어 그 안에서만 서버를 실행합니다. 기본 디렉터리에 비밀 파일을 두지 마세요. 아래 두 터미널을 사용합니다.</p>
+<div class="codebox">
+<div class="codehead">
+<span>PowerShell 터미널 A · 서버 (Ctrl+C로 종료)</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>New-Item -ItemType Directory -Path .\ws-http-lab
+Set-Location .\ws-http-lab
+&quot;Hello packet&quot; | Set-Content -Encoding ascii index.html
+python -m http.server 8000 --bind 127.0.0.1</code>
+</pre>
+</div>
+<div class="codebox">
+<div class="codehead">
+<span>터미널 B · 캡처 시작 후 요청</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>curl.exe --http1.1 http://127.0.0.1:8000/</code>
+</pre>
+</div>
+<ol>
+<li>Npcap Loopback Adapter에 해당하는 인터페이스를 골라 캡처합니다. 명칭은 설치에 따라 다릅니다.</li>
+<li>터미널 B 명령을 실행한 후 캡처를 중지합니다.</li>
+<li>tcp.port == 8000을 적용합니다.</li>
+<li>HTTP가 자동 인식되지 않으면 payload가 HTTP 형식인지 확인한 뒤 TCP 포트 8000을 HTTP로 Decode As 합니다.</li>
+<li>Follow TCP Stream으로 GET과 Hello packet을 찾습니다.</li>
+<li>터미널 A에서 Ctrl+C를 눌러 서버를 종료합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>성공 기준</strong>
+<p>127.0.0.1 내부 요청과 응답을 보고, 외부 NIC가 아닌 루프백을 선택한 이유를 설명합니다. Python이 없다면 설치를 강제하지 않고 파일 C를 사용합니다.</p>
+</aside>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>L4 · 내 브라우저 TLS 관찰</h3>
+<p>
+<b>준비</b> · TLS 단원의 키 로그 절차와 테스트 브라우저</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>암호화된 패킷과 같은 세션의 키 로그가 있으면 조건에 따라 앱 내용을 복호화할 수 있습니다. 이 때문에 키 로그와 PCAP을 함께 공유하면 숨겨졌던 인증 정보·내용도 읽힐 수 있습니다. 테스트 계정으로 범위를 좁히고 키 자료도 민감 정보처럼 관리합니다.</p>
+</aside>
+<ol>
+<li>키 로그 없이 TLS 연결을 수집해 보이는 것과 숨겨진 것을 적습니다.</li>
+<li>같은 테스트 세션 키를 설정해 복호화 가능한 필드를 비교합니다.</li>
+<li>SNI·HTTP 경로·본문이 각각 어느 조건에서 보였는지 표로 만듭니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>키·프로토콜·설정이 맞으면 암호화된 앱 데이터를 해석할 수 있습니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 기존 프로세스 재사용·키 미생성·세션 불일치·QUIC·재조립 누락을 확인합니다.</p>
+<p>
+<b>생각할 문제</b> · 키 로그를 PCAP과 함께 무심코 공유하면 어떤 문제가 생기나요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>해당 세션의 민감한 내용을 복호화할 수 있으므로 키와 캡처의 접근 권한·공유 범위를 함께 통제해야 합니다.</p>
+</div>
+</details>
+</section>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-35-2" data-key="34-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-35-concept-1">127.0.0.1은 자기 PC를 가리킵니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 로컬 HTTP 실습에서 캡처할 인터페이스는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q34-1" value="0">
+<span>항상 Wi-Fi</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q34-1" value="1">
+<span>루프백</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-35-3" data-key="34-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-35-concept-2">서버 실행과 종료를 한 쌍으로 배웁니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 실습 서버 종료 방법은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q34-2" value="0">
+<span>방치한다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q34-2" value="1">
+<span>실행 터미널에서 Ctrl+C</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="34">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

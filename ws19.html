@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 19 · 웹의 질문과 답 읽기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws19">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 03 · 정상 대화 익히기</p>
+  <div class="bignum">19</div>
+  <h1>웹의 질문과 답 읽기</h1>
+  <p class="lede">웹 요청과 응답 사이 시간을 계산한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws18.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s19-1">
+<span class="num">19-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>HTTP</dt>
+<dd>웹 요청과 응답의 약속</dd>
+</div>
+<div>
+<dt>GET</dt>
+<dd>자료를 요청하는 메서드의 한 종류</dd>
+</div>
+<div>
+<dt>상태 코드</dt>
+<dd>응답 결과를 나타내는 숫자</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-19-concept-0">
+<h2 id="s19-2">
+<span class="num">19-2</span>쉽게 풀어 읽기</h2>
+<p>브라우저가 웹에 “이 자료를 주세요”라고 요청하면 서버가 결과를 답합니다. HTTP에서 요청 방법·대상·응답 상태와 내용을 읽을 수 있습니다.</p>
+<p>연습 파일 C에는 암호화하지 않은 HTTP가 있어 내용을 직접 볼 수 있습니다. 실제 HTTPS는 다음 단원의 보호 과정 때문에 그대로 안 보일 수 있습니다.</p>
+<p>응답이 늦으면 요청 시각에서 첫 응답 시각까지를 먼저 계산합니다. 그 시간을 전부 서버 CPU 시간이라고 부르지는 않습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 21 · 웹 지연을 한 덩어리로 부르지 않기</div>
+<div class="diagram-scroll" tabindex="0" aria-label="웹 지연을 한 덩어리로 부르지 않기 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 398" role="img" aria-labelledby="fig-17-title fig-17-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-17-title">웹 지연을 한 덩어리로 부르지 않기</title>
+<desc id="fig-17-desc">연결 구간, 요청이 TCP에서 확인되는 구간, HTTP 응답 대기 구간을 따로 측정합니다. 짧은 막대와 긴 막대는 같은 시간축을 사용합니다.</desc>
+<defs>
+<marker id="fig-17-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="398" rx="12" fill="#fbfdfb"/>
+<text x="32" y="35" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">파일 C · 시간축은 실제 경과 시간에 비례</text>
+<path d="M 75 90 L 655 90" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="75" y="75" font-size="15" fill="#203e49" text-anchor="middle" font-weight="400">0ms</text>
+<text x="655" y="75" font-size="15" fill="#203e49" text-anchor="middle" font-weight="400">770ms</text>
+<rect x="75.0" y="125" width="30.12987012987013" height="24" rx="3" fill="#7ca9c0" stroke="#7ca9c0"/>
+<text x="75" y="178" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">TCP 연결 0 → 40ms</text>
+<rect x="112.66233766233765" y="200" width="15.064935064935066" height="24" rx="3" fill="#9cc4b3" stroke="#9cc4b3"/>
+<text x="75" y="253" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">요청 → TCP ACK 20ms</text>
+<rect x="112.66233766233765" y="275" width="489.6103896103896" height="24" rx="3" fill="#daa265" stroke="#daa265"/>
+<text x="75" y="328" font-size="18" fill="#203e49" text-anchor="start" font-weight="700">요청 → 첫 HTTP 응답 650ms</text>
+<text x="360" y="370" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">650ms에는 네트워크·큐·앱·백엔드 등이 섞일 수 있음</text>
+</svg>
+</div>
+<figcaption>연결 구간, 요청이 TCP에서 확인되는 구간, HTTP 응답 대기 구간을 따로 측정합니다. 짧은 막대와 긴 막대는 같은 시간축을 사용합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>요청 #4는 0.050초, 응답 #6은 0.700초입니다. 0.700−0.050=0.650초, 즉 650ms입니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 C에 http를 적용합니다.</li>
+<li>GET 요청과 200 응답을 찾습니다.</li>
+<li>두 시각으로 간격을 계산합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s19-3">
+<span class="num">19-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-19-1" data-key="18-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-19-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 0.050초 요청과 0.700초 응답의 간격은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q18-0" value="0">
+<span>65ms</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q18-0" value="1">
+<span>650ms</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q18-0" value="2">
+<span>6500ms</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="18">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-19-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>시간 단위를 바꿀 때 중간 계산을 씁니다</h4>
+<p>파일 C의 HTTP 요청은 0.050초, 응답 시작은 0.700초입니다. 차이는 0.650초이고, 1초=1000ms이므로 650ms입니다. 숫자를 바로 암산하기보다 빼기 → 단위 변환 두 단계로 적습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>다른 예: 요청 1.200초, 응답 1.245초이면 0.045초 × 1000 = 45ms입니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 요청→첫 응답 간격에는 네트워크·큐·프록시·앱·백엔드 등이 섞일 수 있습니다. 서버 CPU 시간으로 이름을 바꾸면 안 됩니다.</p>
+<a class="concept-question" href="#question-19-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-19-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>HTTP 성공 코드와 업무 성공은 다릅니다</h4>
+<p>HTTP 200은 HTTP 요청이 성공적으로 처리되었다는 상태 코드입니다. 그러나 서비스가 “주문 실패”라는 업무 메시지를 200 응답 본문으로 보낼 수도 있습니다. 사용자가 기대한 기능 성공은 상태 코드뿐 아니라 본문과 실제 결과를 함께 봅니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>택배 봉투를 정상 수령했어도 안의 문서가 “신청 반려”일 수 있는 것과 비슷합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 문맥 없이 200=모든 정상, 4xx/5xx=공격으로 바꾸어 읽지 마세요.</p>
+<a class="concept-question" href="#question-19-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>HTTP 요청에서 메서드·호스트·경로를 읽고, 응답에서 상태 코드·헤더·본문을 읽습니다. HTTP 200은 요청이 처리되었다는 단서지만 사용자 업무 성공까지 보장하지는 않습니다. 오류 문구를 200으로 돌려주는 서비스도 있습니다.</p>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>http.request
+http.response
+http.response.code &gt;= 400
+http.host == &quot;portal.example&quot;
+http.request.method == &quot;GET&quot;
+http.time &gt; 0.5</code>
+</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>코드</th>
+<th>일반적인 의미</th>
+<th>분석 방향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>301 / 302</td>
+<td>리다이렉트</td>
+<td>Location·루프·추가 연결</td>
+</tr>
+<tr>
+<td>400</td>
+<td>잘못된 요청</td>
+<td>요청 형식·프록시 변경</td>
+</tr>
+<tr>
+<td>401 / 403</td>
+<td>인증 필요 / 거부</td>
+<td>인증 상태·권한·정책</td>
+</tr>
+<tr>
+<td>404</td>
+<td>리소스 없음</td>
+<td>경로·배포·라우팅</td>
+</tr>
+<tr>
+<td>500</td>
+<td>서버 내부 오류</td>
+<td>앱 로그·트레이스</td>
+</tr>
+<tr>
+<td>502 / 503 / 504</td>
+<td>게이트웨이 오류·불가·시간 초과</td>
+<td>프록시와 업스트림을 나눠 조사</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>느린 웹의 어느 구간인가?</h3>
+<p>
+<b>준비</b> · 파일 C</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>TCP ACK는 요청 바이트의 수신을, HTTP 응답은 앱 계층의 결과 메시지를 나타냅니다. 둘은 시점도 의미도 다릅니다. 요청→ACK와 요청→첫 HTTP 응답을 각각 계산하세요. 긴 응답 대기는 서버·프록시·백엔드·네트워크의 시간을 섞어 포함할 수 있습니다.</p>
+</aside>
+<ol>
+<li>Follow → TCP Stream으로 요청과 응답을 읽습니다.</li>
+<li>GET /hello와 Host: portal.example을 확인합니다.</li>
+<li>#4(0.050초), #5(0.070초), #6(0.700초)를 적습니다.</li>
+<li>연결 단계와 요청 후 응답 대기를 따로 계산합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>요청→응답 시작은 650ms, 요청→TCP ACK는 20ms입니다. 본문은 Hello, analyst!와 줄바꿈입니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 암호화된 실제 HTTPS에서는 Follow TCP Stream만으로 평문 HTTP가 보이지 않습니다.</p>
+<p>
+<b>생각할 문제</b> · 650ms 전부를 서버 CPU 시간이라고 해도 될까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. 관측된 요청-응답 대기 시간입니다. 전송·큐·프록시·앱·백엔드 시간이 섞일 수 있습니다. 앱 로그와 서버 측 캡처로 나눕니다.</p>
+</div>
+</details>
+</section>
+<details>
+<summary>심화 · HTTP/2와 다중화</summary>
+<div class="detail-body">
+<p>HTTP/2는 하나의 연결에서 여러 요청 스트림을 다중화합니다. TCP stream 하나를 HTTP 요청 하나로 착각하지 마세요. HTTPS로 보호된 HTTP/2는 적절한 복호화 자료가 있어야 내용 분석이 가능합니다. HTTP/3는 QUIC 위에서 동작하므로 TCP 중심 필터로 놓칠 수 있습니다.</p>
+</div>
+</details>
+<p class="source">공식 참고 · <a href="https://www.wireshark.org/docs/dfref/h/http.html" target="_blank" rel="noopener noreferrer">HTTP 표시 필드 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-19-2" data-key="18-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-19-concept-1">시간 단위를 바꿀 때 중간 계산을 씁니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 파일 C에서 0.050초 요청, 0.700초 응답이면 간격은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q18-1" value="0">
+<span>65ms</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q18-1" value="1">
+<span>650ms</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q18-1" value="2">
+<span>6500ms</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-19-3" data-key="18-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-19-concept-2">HTTP 성공 코드와 업무 성공은 다릅니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. HTTP 200은 사용자의 업무 성공을 항상 보장하는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q18-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q18-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="18">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

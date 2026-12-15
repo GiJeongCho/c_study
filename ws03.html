@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 03 · 긴 말을 작은 조각으로 보내요</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws03">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 01 · 컴퓨터 대화부터</p>
+  <div class="bignum">03</div>
+  <h1>긴 말을 작은 조각으로 보내요</h1>
+  <p class="lede">화면 한 줄과 대화 전체를 구별한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws02.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s03-1">
+<span class="num">03-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>패킷</dt>
+<dd>네트워크에서 전달하는 작은 정보 단위</dd>
+</div>
+<div>
+<dt>캡처 파일</dt>
+<dd>관찰한 패킷과 시각을 저장한 파일</dd>
+</div>
+<div>
+<dt>프레임 번호</dt>
+<dd>파일 안의 패킷에 붙은 순번</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-3-concept-0">
+<h2 id="s03-2">
+<span class="num">03-2</span>쉽게 풀어 읽기</h2>
+<p>큰 사진이나 긴 문서를 한 번에 통째로 보내는 것처럼 보여도, 네트워크에서는 여러 조각으로 전달할 수 있습니다. 이 과정에서 내용뿐 아니라 주소와 순서 같은 정보도 사용합니다.</p>
+<p>와이어샤크 목록의 한 줄은 기록한 한 프레임입니다. 처음에는 “작은 메시지 하나”라고 생각하면 됩니다. 프레임과 패킷의 엄밀한 차이는 계층 단원에서 배웁니다.</p>
+<p>한 웹 요청이 반드시 한 줄에 들어가는 것은 아닙니다. 하나의 대화가 여러 줄에 걸칠 수 있고, 한 패킷에 여러 메시지 일부가 들어갈 수도 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 03 · 전체 대화와 작은 조각</div>
+<div class="diagram-scroll" tabindex="0" aria-label="전체 대화와 작은 조각 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 286" role="img" aria-labelledby="fig-32-title fig-32-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-32-title">전체 대화와 작은 조각</title>
+<desc id="fig-32-desc">그림은 개념 설명입니다. 애플리케이션 메시지와 패킷은 항상 일대일로 대응하지 않습니다.</desc>
+<defs>
+<marker id="fig-32-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="286" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">사용자 행동</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">사진 한 장을 요청한다.</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-32-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">네트워크 전송</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">내용과 제어 정보를 여러 패킷으로 전달할 수 있다.</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-32-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">패킷 목록</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">여러 줄을 순서와 방향에 맞춰 읽는다.</text>
+</svg>
+</div>
+<figcaption>그림은 개념 설명입니다. 애플리케이션 메시지와 패킷은 항상 일대일로 대응하지 않습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>100페이지 책을 여러 소포로 보내듯이, 사진 한 장의 전송도 여러 줄로 보일 수 있습니다. 줄 수가 곧 사진 수나 사용자 수는 아닙니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>대화를 큰 상자 하나로 그립니다.</li>
+<li>그 안에 작은 조각을 여러 개 그립니다.</li>
+<li>“목록 한 줄 = 전체 대화”가 아닌 이유를 말합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s03-3">
+<span class="num">03-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-3-1" data-key="2-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-3-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 사진 한 장을 보내면 와이어샤크에 반드시 한 줄만 보이나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q2-0" value="0">
+<span>반드시 한 줄이다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q2-0" value="1">
+<span>여러 줄로 보일 수 있다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="2">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

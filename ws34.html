@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 34 · 연습 파일을 하나씩 끝내기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws34">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 07 · 실습과 종합 평가</p>
+  <div class="bignum">34</div>
+  <h1>연습 파일을 하나씩 끝내기</h1>
+  <p class="lede">파일 A부터 작은 성공을 쌓는다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws33.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s34-1">
+<span class="num">34-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>A·B·C 파일</dt>
+<dd>정상 흐름과 지연을 배우는 연습 자료</dd>
+</div>
+<div>
+<dt>D·E·F 파일</dt>
+<dd>재전송·접속 문제·보안 가설 연습 자료</dd>
+</div>
+<div>
+<dt>합성 데이터</dt>
+<dd>학습을 위해 구성한 기록</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-34-concept-0">
+<h2 id="s34-2">
+<span class="num">34-2</span>쉽게 풀어 읽기</h2>
+<p>처음부터 여섯 파일을 모두 풀지 마세요. A에서 요청과 답을 찾는 연습부터 합니다. 정상 흐름이 익숙해지면 B와 C로 넘어갑니다.</p>
+<p>D·E·F에서는 무엇이 다른지뿐 아니라 무엇을 아직 모르는지 적습니다. 문제를 맞히기 전에 근거 번호를 찾는 습관이 중요합니다.</p>
+<p>모두 학습용으로 만든 파일입니다. 실제 사용자 트래픽이나 내 PC의 감염 증거가 아닙니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 36 · PCAP 실습을 푸는 순서</div>
+<div class="diagram-scroll" tabindex="0" aria-label="PCAP 실습을 푸는 순서 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" role="img" aria-labelledby="fig-26-title fig-26-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-26-title">PCAP 실습을 푸는 순서</title>
+<desc id="fig-26-desc">정답표를 먼저 외우지 말고 패킷 번호와 필드를 직접 찾아보세요. 퀴즈 앞에 풀이 방법과 참고 위치를 제공합니다.</desc>
+<defs>
+<marker id="fig-26-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="450" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">파일 열기</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">합성 파일 A~F 중 하나를 고른다.</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-26-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">필터 비우기</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">전체 프레임 수와 범위를 먼저 확인한다.</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-26-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">증거 적기</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">번호 · 방향 · 필드 · 시각을 기록한다.</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-26-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">계산·가설</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">단위를 맞추고 다른 설명을 검토한다.</text>
+<path d="M 360 334 L 360 349" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-26-arrow)"/>
+<rect x="40" y="352" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="379" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">05</text>
+<text x="110" y="380" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">해설 대조</text>
+<text x="110" y="403" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">틀린 결과보다 틀린 판단 과정을 고친다.</text>
+</svg>
+</div>
+<figcaption>정답표를 먼저 외우지 말고 패킷 번호와 필드를 직접 찾아보세요. 퀴즈 앞에 풀이 방법과 참고 위치를 제공합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>A 완료 기준: ARP 질문/답과 ping 두 쌍을 찾고, 각각의 시간을 계산한다. 막히면 ARP와 ping 단원으로 돌아갑니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>A 파일을 받아 File → Open으로 엽니다.</li>
+<li>질문/답을 찾고 번호를 적습니다.</li>
+<li>답안을 본 뒤 틀린 이유를 메모합니다.</li>
+</ol>
+</section>
+<h2 id="s34-3">
+<span class="num">34-3</span>실습 파일 받기</h2>
+<div id="labDownloads" class="download-grid">
+</div>
+<section class="quiz">
+<h2 id="s34-4">
+<span class="num">34-4</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-34-1" data-key="33-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-34-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 가장 처음 추천하는 연습 파일은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q33-0" value="0">
+<span>A · ARP와 ping</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-0" value="1">
+<span>모든 파일을 한꺼번에</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="33">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-34-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>실습 A: RTT 계산에 필요한 두 값 찾기</h4>
+<p>먼저 ICMP Identifier와 Sequence가 같은 요청·응답을 짝짓습니다. 해당 요청과 응답의 시각을 적고 응답 − 요청을 계산합니다. 파일 A의 첫 쌍은 #3와 #4이며 아래 실습 자료에서 직접 확인할 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>계산 연습: 2.000초에 요청하고 2.035초에 답을 받았다면 0.035초 = 35ms입니다. 파일 A에는 같은 공식을 적용합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 서로 다른 요청과 응답을 짝지으면 그럴듯하지만 잘못된 RTT가 나옵니다.</p>
+<a class="concept-question" href="#question-34-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-34-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>실습 D: 사실과 손실 위치를 구별하기</h4>
+<p>같은 SEQ와 같은 데이터가 반복되는 것은 파일에서 직접 비교할 수 있습니다. 그러나 어느 구간에서 원래 데이터 또는 ACK가 빠졌는지는 한 지점의 기록만으로 확정하기 어렵습니다. “반복 관측”과 “손실 위치 규명”은 서로 다른 수준의 주장입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>두 번 찍힌 HELLO와 같은 시퀀스 범위를 찾은 뒤, 양측 캡처 없이 누가 무엇을 놓쳤는지 설명할 수 있는지 자문합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 자동 Retransmission 표시를 원인 설명으로 그대로 복사하지 마세요.</p>
+<a class="concept-question" href="#question-34-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-34-concept-3">
+<div class="concept-index">필수 개념 03</div>
+<h4>실습 E: 응답 필터가 답을 숨기지 않게 하기</h4>
+<p>SYN만 표시하면 SYN/ACK나 RST 응답은 조건에 따라 숨겨집니다. 연결 시도를 찾은 다음 해당 stream 또는 대상 양방향으로 범위를 넓힙니다. RST/ACK가 있으면 적극적인 거절/종료 응답이 관측된 것이고, 아무 응답이 없으면 미관측입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>A 대상에는 SYN만, B 대상에는 SYN→RST/ACK가 있다면 서로 다른 현상으로 보고해야 합니다. 파일 E의 대상별 주소를 직접 대조하세요.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 출발 IP는 생성 주체를 추정하는 단서이지 항상 실제 생성 장비의 증명은 아닙니다.</p>
+<a class="concept-question" href="#question-34-4">이 개념을 쓰는 확인 문제 3로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-34-concept-4">
+<div class="concept-index">필수 개념 04</div>
+<h4>실습 F: 횟수·간격·기간을 나누기</h4>
+<p>질의 6개라면 이웃한 질의 사이 간격은 5개입니다. 마지막 시각 − 첫 시각은 전체 관찰 간격이고, 주기를 구하려면 연속한 질의 사이 차이를 봅니다. 응답 패킷까지 질의 횟수로 세면 안 됩니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>0·5·10·15초의 질의 4개는 5초 간격이며 첫 질의에서 마지막까지는 15초입니다. 파일 F의 질의 시각에 같은 방식을 적용하세요.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 전체 12프레임과 질의 6회를 구별합니다. 주기를 알았다고 악성 여부까지 안 것은 아닙니다.</p>
+<a class="concept-question" href="#question-34-5">이 개념을 쓰는 확인 문제 4로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<aside class="box tip">
+<strong>이 파일들은 실제 캡처가 아닙니다</strong>
+<p>패킷 구조와 시간 관계를 배우도록 직접 구성한 합성 PCAP입니다. 실제 공격·실제 사용자 정보가 없습니다. 문서용 IP와 .example 이름을 사용합니다. Wireshark에서 File → Open으로 여세요.</p>
+</aside>
+<h3>처음 여는 사람을 위한 공통 절차</h3>
+<ol>
+<li>원하는 파일의 다운로드 버튼을 누릅니다.</li>
+<li>Wireshark → File → Open → 내려받은 .pcap 선택.</li>
+<li>필터를 비운 상태에서 전체 프레임 수를 확인합니다.</li>
+<li>아래 과제를 풀고 마지막에 해설을 엽니다. 자동 경고 이름보다 주소·SEQ·시간·바이트를 우선합니다.</li>
+</ol>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>파일</th>
+<th>문제</th>
+<th>제출할 답</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · ARP/ICMP</td>
+<td>MAC을 알아낸 뒤 두 ping의 RTT를 구하라</td>
+<td>ARP 요청/응답 번호, ICMP 짝, 2개 RTT</td>
+</tr>
+<tr>
+<td>B · DNS</td>
+<td>성공과 NXDOMAIN을 구분하라</td>
+<td>이름·코드·응답 IP·질의별 시간</td>
+</tr>
+<tr>
+<td>C · HTTP</td>
+<td>느린 구간을 계산하라</td>
+<td>핸드셰이크 완료 시각·요청/응답 번호·대기 시간</td>
+</tr>
+<tr>
+<td>D · TCP</td>
+<td>반복된 바이트 범위를 찾아라</td>
+<td>두 프레임·SEQ·길이·간격·남은 가설</td>
+</tr>
+<tr>
+<td>E · 연결 실패</td>
+<td>미응답과 거절을 분리하라</td>
+<td>두 대상·SYN 시각·RST 유무·한계</td>
+</tr>
+<tr>
+<td>F · 주기 DNS</td>
+<td>비콘 의심의 근거와 반증을 적어라</td>
+<td>질의 횟수·간격·정상 대안·후속 자료</td>
+</tr>
+</tbody>
+</table>
+</div>
+<details>
+<summary>A–F 정답표 · 먼저 직접 풀어보세요</summary>
+<div class="detail-body">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>파일</th>
+<th>관찰 기반 해설</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>총 6프레임. #1 ARP 요청, #2 응답. #3→#4: 20ms, #5→#6: 25ms.</td>
+</tr>
+<tr>
+<td>B</td>
+<td>총 4프레임. #1→#2: portal.example A=192.0.2.20, 30ms. #3→#4: missing.example NXDOMAIN, 50ms.</td>
+</tr>
+<tr>
+<td>C</td>
+<td>총 10프레임. #1~#3 연결 완료 0.040초. #4 GET 0.050초, #5 ACK 0.070초, #6 HTTP 200 0.700초. 요청→응답 650ms. 종료 #8~#10.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>총 9프레임. #4와 #5: 상대 SEQ 1, 길이 5, HELLO, 1초 간격. #6 ACK=6. 손실 위치·원인은 미확정.</td>
+</tr>
+<tr>
+<td>E</td>
+<td>총 5프레임. .20:443에 0·1·3초 SYN. .30:443에 5초 SYN과 5.020초 RST/ACK. 첫 대상에 응답 미관측, 둘째 거절/종료 응답 관측.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>총 12프레임. #1,3,5,7,9,11이 10초 간격 질의. 이름 health.agent.example, 응답 A=198.51.100.40. 악성 여부는 파일만으로 판단 불가.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</details>
+<h3>브라우저에서 먼저 읽어보기</h3>
+<p>아래는 파일 C의 <b>교육용 패킷 목록</b>입니다. 실제 Wireshark를 실행하는 기능이나 임의 PCAP 분석기는 아닙니다. 행을 선택하면 해설을 확인할 수 있습니다.</p>
+<div id="packetSimulator">
+</div>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-34-2" data-key="33-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-34-concept-1">실습 A: RTT 계산에 필요한 두 값 찾기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 파일 A의 첫 RTT는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q33-1" value="0">
+<span>2ms</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-1" value="1">
+<span>20ms</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-1" value="2">
+<span>200ms</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-34-3" data-key="33-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-34-concept-2">실습 D: 사실과 손실 위치를 구별하기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 파일 D가 입증하지 못하는 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q33-2" value="0">
+<span>같은 데이터가 두 번 보임</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-2" value="1">
+<span>정확한 패킷 손실 위치</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-34-4" data-key="33-3">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-34-concept-3">실습 E: 응답 필터가 답을 숨기지 않게 하기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>3. 파일 E에서 적극적인 응답이 있는 대상은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q33-3" value="0">
+<span>192.0.2.20</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-3" value="1">
+<span>192.0.2.30</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-34-5" data-key="33-4">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-34-concept-4">실습 F: 횟수·간격·기간을 나누기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>4. 파일 F의 질의 간격은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q33-4" value="0">
+<span>1초</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-4" value="1">
+<span>10초</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q33-4" value="2">
+<span>50초</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="33">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 33 · 전문가 실험 4 · 보안 탐지의 오탐 계산하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws33">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 06 · 전문가 분석 실험</p>
+  <div class="bignum">33</div>
+  <h1>전문가 실험 4 · 보안 탐지의 오탐 계산하기</h1>
+  <p class="lede">의심 신호를 정답처럼 취급하지 않고 탐지 품질을 평가한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws32.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s33-1">
+<span class="num">33-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>오탐</dt>
+<dd>정상인데 경고한 경우</dd>
+</div>
+<div>
+<dt>미탐</dt>
+<dd>문제가 있는데 놓친 경우</dd>
+</div>
+<div>
+<dt>정밀도·재현율</dt>
+<dd>경고 중 실제 문제 비율·실제 문제 중 찾은 비율</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-33-concept-0">
+<h2 id="s33-2">
+<span class="num">33-2</span>쉽게 풀어 읽기</h2>
+<p>규칙적인 DNS 질의를 경고하는 규칙을 만들었다고 침해를 확정한 것은 아닙니다. 정상 상태 점검까지 경고하면 분석가는 많은 오탐을 처리해야 합니다.</p>
+<p>교육용 정답이 붙은 100개 사례에서 실제 악성은 10개, 정상은 90개라고 합시다. 규칙이 악성 8개와 정상 12개를 경고했다면 경고 총 20개 중 실제 악성은 8개입니다. 정밀도는 8/20=40%입니다.</p>
+<p>실제 악성 10개 중 8개를 찾았으므로 재현율은 8/10=80%입니다. 두 지표의 분모가 다릅니다. 임계값을 바꾸면 오탐과 미탐의 균형이 달라질 수 있으므로 별도의 검증 자료로 평가합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 35 · 경고 수와 침해 수를 구별하기</div>
+<div class="diagram-scroll" tabindex="0" aria-label="경고 수와 침해 수를 구별하기 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 368" role="img" aria-labelledby="fig-40-title fig-40-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-40-title">경고 수와 침해 수를 구별하기</title>
+<desc id="fig-40-desc">수치는 학습용 가정입니다. 실제 탐지 성능은 환경·정답 라벨·표본과 운영 조건에 따라 달라집니다.</desc>
+<defs>
+<marker id="fig-40-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="368" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">100개 검증 사례</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">실제 악성 10개 + 정상 90개</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-40-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">규칙의 경고 20개</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">악성 8개 + 정상 12개</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-40-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">정밀도</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">경고 중 진짜: 8 / 20 = 40%</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-40-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">재현율</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">실제 악성 중 발견: 8 / 10 = 80%</text>
+</svg>
+</div>
+<figcaption>수치는 학습용 가정입니다. 실제 탐지 성능은 환경·정답 라벨·표본과 운영 조건에 따라 달라집니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>경고 20개를 모두 감염이라고 보고하면 정상 12개를 잘못 지목합니다. 경고는 조사할 후보이며 프로세스·자산·로그와 결합해 판단합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>아래 네 칸의 합이 100인지 확인합니다.</li>
+<li>경고 열 합계와 실제 악성 행 합계를 따로 구합니다.</li>
+<li>정밀도·재현율을 계산하고 추가 조사 절차를 씁니다.</li>
+</ol>
+</section>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>정답</th>
+<th>경고함</th>
+<th>경고 안 함</th>
+<th>합계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>실제 악성</td>
+<td>8</td>
+<td>2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>정상</td>
+<td>12</td>
+<td>78</td>
+<td>90</td>
+</tr>
+<tr>
+<td>합계</td>
+<td>20</td>
+<td>80</td>
+<td>100</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>제출물과 통과 기준</h3>
+<p>비율 두 개의 분모를 정확히 쓰고, 정상 대안과 후속 증거를 포함한 조사 절차를 제시해야 합니다. 경고 수를 침해 성공 수로 바꾸어 보고하면 다시 학습합니다.</p>
+<section class="quiz">
+<h2 id="s33-3">
+<span class="num">33-3</span>계산과 원리를 확인해 보세요</h2>
+<div class="quiz-card" id="question-33-1" data-key="32-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-33-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 20개 경고 중 실제 악성 8개이면 정밀도는?</legend>
+<label class="quiz-option">
+<input type="radio" name="q32-0" value="0">
+<span>40%</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q32-0" value="1">
+<span>80%</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-33-2" data-key="32-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-33-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 실제 악성 10개 중 8개를 찾았다면 재현율은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q32-1" value="0">
+<span>40%</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q32-1" value="1">
+<span>80%</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="32">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

@@ -1,5 +1,5 @@
 /* 과정 전체 목차(단일 원본). 각 챕터 페이지와 index.html이 이 목록으로 사이드바·페이지 넘김·목차를 그린다. */
-var COURSE = [
+var COURSE = window.WS_COURSE || [
   { part: "PART 1 · C 기초 완전 정복", chapters: [
     { id: "ch01", n: "01", t: "프로그램 만들기", s: [["01-1", "프로그램과 C 언어"], ["01-2", "컴파일과 컴파일러 사용법"]] },
     { id: "ch02", n: "02", t: "상수와 데이터 출력", s: [["02-1", "C 프로그램의 구조와 데이터 출력 방법"], ["02-2", "상수와 데이터 표현 방법"]] },
@@ -97,6 +97,7 @@ var COURSE = [
         }
       });
     });
+    if (!window.WS_COURSE) h = h.replace("</a>", '</a><a href="ws01.html"><span class="n">WS</span>Wireshark 패킷 분석</a>');
     side.innerHTML = h;
     var onLink = side.querySelector("a.on");
     /* scrollIntoView는 창 전체까지 스크롤하므로 사이드바 안에서만 위치를 맞춘다 */
@@ -147,7 +148,7 @@ var COURSE = [
     if (idx < all.length - 1) ph += '<a class="next" href="' + all[idx + 1].id + '.html"><small>다음 →</small>' + all[idx + 1].t + "</a>";
     pg.innerHTML = ph;
     content.appendChild(pg);
-    try { localStorage.setItem("c-course-last", all[idx].id); } catch (e) {}
+    try { localStorage.setItem(window.WS_COURSE ? "ws-course-last" : "c-course-last", all[idx].id); } catch (e) {}
   }
 
   /* 이 페이지 목차 */

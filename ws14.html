@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 14 · ARP: 옆집 배달 주소 물어보기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws14">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 03 · 정상 대화 익히기</p>
+  <div class="bignum">14</div>
+  <h1>ARP: 옆집 배달 주소 물어보기</h1>
+  <p class="lede">같은 링크에서 IP에 해당하는 MAC을 찾는 모습을 안다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws13.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s14-1">
+<span class="num">14-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>ARP</dt>
+<dd>IPv4 주소에 대응하는 같은 링크의 MAC을 알아보는 절차</dd>
+</div>
+<div>
+<dt>MAC</dt>
+<dd>이번 링크에서 받을 곳을 나타내는 주소</dd>
+</div>
+<div>
+<dt>캐시</dt>
+<dd>전에 배운 내용을 잠시 저장한 것</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-14-concept-0">
+<h2 id="s14-2">
+<span class="num">14-2</span>쉽게 풀어 읽기</h2>
+<p>IP 주소를 알고 있어도 같은 링크에서 어느 MAC으로 보낼지 알아야 할 때가 있습니다. 그때 “이 IP를 가진 장치, MAC을 알려주세요”라고 물어봅니다.</p>
+<p>그 주소를 가진 장치가 답하면 PC는 대응을 기억하고 데이터를 보냅니다. 이미 기억하고 있다면 다시 묻는 장면은 없을 수 있습니다.</p>
+<p>모두에게 묻는 MAC은 ff:ff:ff:ff:ff:ff입니다. 이것은 특정 컴퓨터 한 대의 주소가 아닙니다. 예제의 .127의 항목도 이 점과 연결됩니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 14 · ARP: 주소를 물어본 뒤 데이터를 보내기</div>
+<div class="diagram-scroll" tabindex="0" aria-label="ARP: 주소를 물어본 뒤 데이터를 보내기 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 404" role="img" aria-labelledby="fig-9-title fig-9-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-9-title">ARP: 주소를 물어본 뒤 데이터를 보내기</title>
+<desc id="fig-9-desc">ARP는 같은 IPv4 링크의 주소 대응을 배우는 과정입니다. 캐시에 있으면 첫 두 장면 없이 ICMP가 나갈 수 있습니다.</desc>
+<defs>
+<marker id="fig-9-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="404" rx="12" fill="#fbfdfb"/>
+<rect x="30" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="42" y="37" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 57 59 L 57 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 47 67 L 67 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="82" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">내 PC</text>
+<text x="82" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">192.0.2.10</text>
+<rect x="440" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="453" y="34" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 459 44 L 475 44" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 54 L 475 54" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 64 L 475 64" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="492" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">게이트웨이</text>
+<text x="492" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">192.0.2.1</text>
+<path d="M 155 112 L 155 388" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 565 112 L 565 388" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="360" y="137" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">① ARP 요청 · .1의 MAC은 누구?</text>
+<path d="M 155 150 L 565 150" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-9-arrow)"/>
+<text x="360" y="174" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">Ethernet 목적지 ff:ff:ff:ff:ff:ff</text>
+<text x="360" y="213" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">② ARP 응답 · 내 MAC은 02:…:01</text>
+<path d="M 565 226 L 155 226" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-9-arrow)"/>
+<text x="360" y="250" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">보통 요청한 PC로 유니캐스트</text>
+<text x="360" y="289" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">③ ICMP Echo Request</text>
+<path d="M 155 302 L 565 302" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-9-arrow)"/>
+<text x="360" y="326" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">이제 배운 목적지 MAC으로 전달</text>
+</svg>
+</div>
+<figcaption>ARP는 같은 IPv4 링크의 주소 대응을 배우는 과정입니다. 캐시에 있으면 첫 두 장면 없이 ICMP가 나갈 수 있습니다.</figcaption>
+</figure>
+<figure class="teaching-figure">
+<div class="figure-label">그림 15 · 왜 /25로 단정할 수 없을까?</div>
+<div class="diagram-scroll" tabindex="0" aria-label="왜 /25로 단정할 수 없을까? 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" role="img" aria-labelledby="fig-10-title fig-10-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-10-title">왜 /25로 단정할 수 없을까?</title>
+<desc id="fig-10-desc">/25, /26, /27 세 예시 모두 .111을 호스트로 포함하고 .127이 브로드캐스트입니다. 실제 마스크를 읽어야 합니다.</desc>
+<defs>
+<marker id="fig-10-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="380" rx="12" fill="#fbfdfb"/>
+<text x="36" y="37" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">같은 .111과 .127을 포함하는 세 가지 구성</text>
+<rect x="30" y="65" width="660" height="71" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="48" y="94" font-size="22" fill="#203e49" text-anchor="start" font-weight="700">/25</text>
+<text x="124" y="93" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">네트워크 192.0.2.0</text>
+<text x="124" y="119" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">호스트 .1 ~ .126  ·  브로드캐스트 .127</text>
+<rect x="30" y="152" width="660" height="71" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="48" y="181" font-size="22" fill="#203e49" text-anchor="start" font-weight="700">/26</text>
+<text x="124" y="180" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">네트워크 192.0.2.64</text>
+<text x="124" y="206" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">호스트 .65 ~ .126  ·  브로드캐스트 .127</text>
+<rect x="30" y="239" width="660" height="71" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="48" y="268" font-size="22" fill="#203e49" text-anchor="start" font-weight="700">/27</text>
+<text x="124" y="267" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">네트워크 192.0.2.96</text>
+<text x="124" y="293" font-size="16" fill="#203e49" text-anchor="start" font-weight="400">호스트 .97 ~ .126  ·  브로드캐스트 .127</text>
+<text x="360" y="353" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">.111 / .127만으로는 마스크를 고를 수 없습니다.</text>
+</svg>
+</div>
+<figcaption>/25, /26, /27 세 예시 모두 .111을 호스트로 포함하고 .127이 브로드캐스트입니다. 실제 마스크를 읽어야 합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>파일 A #1은 .1의 MAC을 묻고, #2는 그 답입니다. #3부터는 알아낸 MAC을 사용해 ping을 보냅니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 A에서 arp를 적용합니다.</li>
+<li>#1의 질문 대상 IP를 확인합니다.</li>
+<li>#2의 답한 IP와 MAC을 적습니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s14-3">
+<span class="num">14-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-14-1" data-key="13-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-14-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. ping 전에 ARP가 안 보이면 무조건 오류인가요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q13-0" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q13-0" value="1">
+<span>아니요, 캐시에 있을 수 있다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="13">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-14-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>프리픽스 길이를 먼저 배우고 /25 문제를 풉니다</h4>
+<p>IPv4 주소는 32비트입니다. /25는 앞 25비트가 네트워크 부분이라는 뜻이고 남은 7비트가 해당 범위의 주소를 구분합니다. 같은 세 번째 옥텟에서 /25 범위 크기는 128개, /26은 64개, /27은 32개입니다. 일반적인 서브넷에서 범위 첫 주소는 네트워크 주소, 마지막 주소는 브로드캐스트입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>192.0.2.111은 /25의 .0~.127, /26의 .64~.127, /27의 .96~.127에 모두 들어갑니다. 세 경우 모두 끝이 .127이므로 마스크 확인 없이는 선택할 수 없습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 끝자리가 .255이면 언제나 내 브로드캐스트라는 규칙은 없습니다. /31·/32 같은 특수 용도는 이 입문 예시의 범위에서 제외합니다.</p>
+<a class="concept-question" href="#question-14-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-14-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>ARP 캐시는 과거에 배운 주소록입니다</h4>
+<p>동적 항목은 통신 과정에서 배운 대응입니다. 캐시에 남아 있다는 것은 최근 어느 시점에 학습했음을 뜻하지만 현재 전원이 켜져 있다는 보증은 아닙니다. 정적 항목 역시 곧바로 수동 설정이나 공격을 뜻하지 않습니다. 운영체제가 브로드캐스트·멀티캐스트 항목을 넣기도 합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>어제 저장한 전화번호가 주소록에 있다고 오늘 상대가 전화를 받을 것이라고 보장할 수 없는 것과 같습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · MAC 변경도 곧바로 위조로 판정하지 않습니다. 장비 교체·주소 재할당·HA 전환·중복 IP 등 정상/운영 원인과 비교합니다.</p>
+<a class="concept-question" href="#question-14-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>ARP는 같은 IPv4 링크에서 “이 IP를 가진 장치의 MAC은 무엇인가?”라고 묻는 절차입니다. 요청은 흔히 Ethernet 브로드캐스트로 보내고, 응답은 보통 질문한 장치에 유니캐스트로 보냅니다. ARP 캐시가 남아 있으면 새 질문 없이 데이터를 보낼 수 있습니다.</p>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>arp
+arp.opcode == 1
+arp.opcode == 2
+arp.src.proto_ipv4 == 192.0.2.1
+eth.dst == ff:ff:ff:ff:ff:ff</code>
+</pre>
+</div>
+<h3>예제 ARP 출력 읽기</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>관찰</th>
+<th>말할 수 있는 것</th>
+<th>아직 모르는 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인터페이스 192.0.2.111</td>
+<td>이 출력의 해당 인터페이스 IPv4 주소</td>
+<td>마스크·게이트웨이·라우팅 정책</td>
+</tr>
+<tr>
+<td>.127 → ff-ff-ff-ff-ff-ff 정적</td>
+<td>브로드캐스트 MAC으로 등록됨</td>
+<td>/25인지 다른 마스크인지</td>
+</tr>
+<tr>
+<td>.1·.7·.10 동적</td>
+<td>ARP 캐시에 해당 IP/MAC 대응이 있음</td>
+<td>현재 생존 여부·사용자·장비 역할</td>
+</tr>
+<tr>
+<td>.127과 .255 ping timeout</td>
+<td>해당 ping 실행에서 응답을 받지 못함</td>
+<td>서버 장애·전체 네트워크 장애 여부</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="box warn">
+<strong>정확히 고쳐 읽기</strong>
+<p>주소가 .111이고 브로드캐스트가 .127이어도 /25로 단정하면 안 됩니다. /26, /27 등의 구성도 같은 호스트와 브로드캐스트를 가질 수 있습니다. 마스크를 <code>ipconfig /all</code>로 확인해야 합니다. .1이 ARP에 있다는 이유만으로 게이트웨이라고 확정하지 않습니다.</p>
+</aside>
+<p>
+<code>224.0.0.22</code>, <code>224.0.0.251</code>, <code>224.0.0.252</code>, <code>239.255.255.250</code>은 멀티캐스트 주소입니다. 각각 IGMP 관련 그룹, mDNS, LLMNR, SSDP 용도로 흔히 보입니다. 정적 멀티캐스트 MAC 항목 자체는 침해 징후가 아닙니다.</p>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>ARP에서 ICMP로 넘어가는 순간</h3>
+<p>
+<b>준비</b> · 합성 파일 A</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>ARP 요청에서 Sender는 말하는 쪽, Target은 찾는 대상입니다. 응답에서 실제 IP/MAC 대응을 배운 뒤 다음 데이터를 보낼 수 있습니다. 캐시에 대응이 있으면 새 ARP 없이 통신할 수 있습니다. 한 IP의 MAC 변경도 장비 교체·HA 전환 등과 비교해야 하며 곧바로 위조 증거는 아닙니다.</p>
+</aside>
+<ol>
+<li>arp를 적용해 #1 요청과 #2 응답을 비교합니다.</li>
+<li>Sender IP/MAC과 Target IP/MAC을 적습니다.</li>
+<li>icmp로 바꿔 #3부터 목적지 MAC을 확인합니다.</li>
+<li>필터를 지우고 여섯 프레임의 순서를 말로 설명합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>192.0.2.10이 192.0.2.1의 MAC을 알아낸 뒤 두 번 ping합니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 자신의 캡처에 ARP가 없어도 캐시가 있으면 정상입니다. 공유 네트워크에서 캐시를 무작정 지울 필요는 없습니다.</p>
+<p>
+<b>생각할 문제</b> · 같은 IP의 MAC이 바뀌면 곧바로 ARP 스푸핑인가요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. DHCP 재할당·장비 교체·고가용성 전환·중복 IP도 후보입니다. 변경 시점, 스위치 포트, 자산 목록, 비정상 응답 빈도를 함께 봅니다.</p>
+</div>
+</details>
+</section>
+<h3>이 사례에서 다음에 할 관찰</h3>
+<ol>
+<li>IP·마스크·게이트웨이를 먼저 기록합니다.</li>
+<li>해당 인터페이스에서 arp or icmp를 보며 승인된 게이트웨이로 단일 대상 ping을 합니다.</li>
+<li>요청이 실제 나갔는지, 어느 MAC으로 나갔는지, 응답이나 오류가 왔는지 확인합니다.</li>
+<li>브로드캐스트 ping으로 장비 전체를 찾으려 하지 않습니다. 응답 정책 때문에 자산 목록이 되지 못합니다.</li>
+</ol>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-14-2" data-key="13-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-14-concept-1">프리픽스 길이를 먼저 배우고 /25 문제를 풉니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. .111과 브로드캐스트 .127만으로 /25를 확정할 수 있는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q13-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q13-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-14-3" data-key="13-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-14-concept-2">ARP 캐시는 과거에 배운 주소록입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. ARP 캐시에 있는 동적 항목은 현재 장비가 살아 있음을 보장하는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q13-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q13-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="13">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 11 · 한 줄에서 세 가지 먼저 읽기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws11">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 02 · 화면과 첫 캡처</p>
+  <div class="bignum">11</div>
+  <h1>한 줄에서 세 가지 먼저 읽기</h1>
+  <p class="lede">보낸 곳·받는 곳·시각을 찾는다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws10.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s11-1">
+<span class="num">11-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>Source</dt>
+<dd>보낸 곳</dd>
+</div>
+<div>
+<dt>Destination</dt>
+<dd>받는 곳</dd>
+</div>
+<div>
+<dt>Time</dt>
+<dd>패킷이 기록된 시각</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-11-concept-0">
+<h2 id="s11-2">
+<span class="num">11-2</span>쉽게 풀어 읽기</h2>
+<p>처음부터 모든 열을 보지 마세요. 한 줄에서 누가 보냈는지, 누구에게 보냈는지, 언제 기록됐는지 세 가지부터 읽습니다.</p>
+<p>요청과 답은 보통 출발지와 목적지가 반대로 됩니다. 그러나 주소만 반대라고 아무 두 줄이나 짝으로 잡으면 안 됩니다. 메시지의 종류와 번호도 맞춰야 합니다.</p>
+<p>Time 표시가 캡처 시작부터 지난 시간인지 실제 시각인지 확인합니다. 여기 연습 파일의 설명은 시작 기준 경과 시간을 사용합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 11 · 필터가 바꾸는 것은 표시 간격</div>
+<div class="diagram-scroll" tabindex="0" aria-label="필터가 바꾸는 것은 표시 간격 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-labelledby="fig-8-title fig-8-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-8-title">필터가 바꾸는 것은 표시 간격</title>
+<desc id="fig-8-desc">같은 #3 패킷이어도 원본 직전 프레임과 표시된 직전 프레임이 다를 수 있습니다. 원래 타임스탬프는 바뀌지 않습니다.</desc>
+<defs>
+<marker id="fig-8-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="420" rx="12" fill="#fbfdfb"/>
+<text x="34" y="35" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">원본 프레임 3개</text>
+<rect x="32" y="55" width="195" height="92" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="129" y="85" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">#1 · 0.000초</text>
+<text x="129" y="119" font-size="20" fill="#203e49" text-anchor="middle" font-weight="400">TCP</text>
+<rect x="267" y="55" width="195" height="92" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="364" y="85" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">#2 · 0.100초</text>
+<text x="364" y="119" font-size="20" fill="#203e49" text-anchor="middle" font-weight="400">DNS</text>
+<rect x="502" y="55" width="195" height="92" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="599" y="85" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">#3 · 0.300초</text>
+<text x="599" y="119" font-size="20" fill="#203e49" text-anchor="middle" font-weight="400">TCP</text>
+<text x="35" y="184" font-size="17" fill="#203e49" text-anchor="start" font-weight="400">#3의 원본 직전 패킷은 #2 → 0.300 − 0.100 = 0.200초</text>
+<path d="M 360 201 L 360 235" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-8-arrow)"/>
+<text x="360" y="263" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">tcp 필터를 적용하면 #2가 숨겨집니다.</text>
+<rect x="32" y="285" width="195" height="70" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="130" y="328" font-size="19" fill="#203e49" text-anchor="middle" font-weight="400">#1 · 0.000초</text>
+<rect x="502" y="285" width="195" height="70" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="599" y="328" font-size="19" fill="#203e49" text-anchor="middle" font-weight="400">#3 · 0.300초</text>
+<path d="M 232 318 L 496 318" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-8-arrow)"/>
+<text x="360" y="393" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">표시된 직전 패킷은 #1 → displayed delta = 0.300초</text>
+</svg>
+</div>
+<figcaption>같은 #3 패킷이어도 원본 직전 프레임과 표시된 직전 프레임이 다를 수 있습니다. 원래 타임스탬프는 바뀌지 않습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>#3: .10 → .1, 0.100초. #4: .1 → .10, 0.120초. 같은 ping의 요청과 답이라면 차이는 0.020초, 즉 20ms입니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 A의 3번에서 Source와 Destination을 읽습니다.</li>
+<li>4번에서 방향이 반대인지 확인합니다.</li>
+<li>두 시각을 적고 차이를 계산합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s11-3">
+<span class="num">11-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-11-1" data-key="10-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-11-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. Source 열은 무엇을 뜻하나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q10-0" value="0">
+<span>보낸 곳</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q10-0" value="1">
+<span>받는 곳</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="10">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-11-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>ACK는 네트워크 수신 확인이지 업무 완료 확인이 아닙니다</h4>
+<p>TCP ACK는 상대 TCP가 연속된 바이트를 받았고 다음 어느 번호를 기대하는지 알리는 정보입니다. 그 내용을 앱이 읽었는지, 주문 처리를 끝냈는지, DB 저장에 성공했는지는 다른 문제입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>문서가 우편함에 도착한 사실과 담당자가 읽고 결재한 사실은 다릅니다. TCP ACK는 앞쪽에 가까운 확인입니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 앱 완료는 HTTP 응답 내용·앱 로그·업무 결과 등으로 따로 확인합니다.</p>
+<a class="concept-question" href="#question-11-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-11-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>delta와 displayed delta를 계산해 봅니다</h4>
+<p>원본에서 #1=0.000초, #2=0.100초, #3=0.300초라면 #3의 frame.time_delta는 0.200초입니다. 표시 필터로 #2를 숨기면 #3 바로 앞에 표시된 프레임은 #1이므로 frame.time_delta_displayed는 0.300초가 됩니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>첫 번째는 원본의 직전, 두 번째는 화면의 직전입니다. 필터를 바꿔도 #3의 실제 기록 시각 0.300초는 그대로입니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 서로 다른 필터의 displayed delta를 같은 측정 기준이라고 비교하지 마세요.</p>
+<a class="concept-question" href="#question-11-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<ol>
+<li>No.: 원본 파일 안의 프레임 번호를 적습니다.</li>
+<li>Time: 상대 시각인지 실제 날짜·시간인지 확인합니다.</li>
+<li>Source/Destination: 계층과 이름 해석 여부를 확인합니다.</li>
+<li>Length: 캡처된 길이와 원래 길이를 구분합니다.</li>
+<li>Info: 요약을 읽되 최종 판단은 상세 필드로 확인합니다.</li>
+<li>Packet Details: Ethernet → IP → TCP/UDP → 앱 순서로 읽습니다.</li>
+</ol>
+<h3>분석용 열 만들기</h3>
+<p>상세 창에서 필드를 우클릭하고 Apply as Column을 선택합니다. 처음에는 <code>tcp.stream</code>, <code>tcp.len</code>, <code>tcp.seq</code>, <code>tcp.ack</code> 네 가지면 충분합니다. 모든 열을 한꺼번에 추가하면 오히려 읽기 어렵습니다.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>시간 필드</th>
+<th>의미</th>
+<th>쓰임</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>frame.time_relative</td>
+<td>캡처 첫 프레임 기준 경과 시간</td>
+<td>시나리오 전체 타임라인</td>
+</tr>
+<tr>
+<td>frame.time_delta</td>
+<td>직전 캡처 프레임과 간격</td>
+<td>전체 트래픽 사이 빈 구간</td>
+</tr>
+<tr>
+<td>frame.time_delta_displayed</td>
+<td>직전 표시 프레임과 간격</td>
+<td>필터에 따라 바뀌는 간격</td>
+</tr>
+<tr>
+<td>tcp.analysis.ack_rtt</td>
+<td>분석기가 연결한 데이터와 ACK 간 시간</td>
+<td>특정 방향에서 관측한 ACK 지연</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="box tip">
+<strong>시간 차이의 함정</strong>
+<p>표시 필터를 바꾸면 displayed delta가 바뀝니다. 이 값으로 성능을 비교할 때는 필터 조건도 함께 기록해야 합니다. 한 지점에서 계산한 ACK RTT는 지리적인 순수 전파 지연과 같지 않습니다.</p>
+</aside>
+<details>
+<summary>심화 · Decode As와 재조립</summary>
+<div class="detail-body">
+<p>비표준 포트의 트래픽이 실제 HTTP인지 근거가 있을 때 Analyze → Decode As로 디섹터를 지정할 수 있습니다. 억지로 디코딩하면 엉뚱한 결과가 나옵니다. TCP 스트림은 여러 패킷의 바이트를 이어야 하나의 HTTP 메시지가 됩니다. 재조립 설정·캡처 누락·잘린 패킷이 해석에 영향을 줍니다.</p>
+</div>
+</details>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>바이트 계산 검산</h3>
+<p>
+<b>준비</b> · 파일 C</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>SEQ는 이번 데이터의 시작 번호이고 ACK는 다음에 기대하는 번호입니다. SEQ=1에서 100바이트를 연속 수신하면 번호 1~100을 받았으므로 다음 ACK는 101입니다. 순수 ACK는 새 데이터 번호를 소비하지 않고 SYN과 FIN은 각각 하나를 소비합니다. 수신 확인은 앱 처리 완료와 다릅니다.</p>
+</aside>
+<ol>
+<li>HTTP GET 패킷의 tcp.len을 찾습니다.</li>
+<li>Raw sequence 대신 상대 SEQ 표시인지 확인합니다.</li>
+<li>다음 상대 ACK가 이전 SEQ + payload 길이인지 계산합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>SYN·FIN은 각각 시퀀스 번호 하나를 사용하고, 순수 ACK는 새 payload 번호를 소비하지 않습니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · GET 패킷이 아닌 순수 ACK를 선택했는지 확인합니다.</p>
+<p>
+<b>생각할 문제</b> · ACK가 101이라면 무엇을 뜻할까요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>상대 번호 기준 100번까지 연속 수신했고 다음 101번 바이트를 기대한다는 뜻입니다. 앱이 데이터를 처리했다는 뜻은 아닙니다.</p>
+</div>
+</details>
+</section>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-11-2" data-key="10-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-11-concept-1">ACK는 네트워크 수신 확인이지 업무 완료 확인이 아닙니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. ACK는 애플리케이션이 내용을 처리했다는 보증인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q10-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q10-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-11-3" data-key="10-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-11-concept-2">delta와 displayed delta를 계산해 봅니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 표시 필터 변경에 따라 의미가 바뀌는 시간 간격은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q10-2" value="0">
+<span>frame.time_delta_displayed</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q10-2" value="1">
+<span>파일의 원래 타임스탬프</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="10">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

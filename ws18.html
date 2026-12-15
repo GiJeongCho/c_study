@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 18 · UDP와 자동 주소 받기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws18">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 03 · 정상 대화 익히기</p>
+  <div class="bignum">18</div>
+  <h1>UDP와 자동 주소 받기</h1>
+  <p class="lede">프로토콜 자체 기능과 프로그램의 재시도를 구별한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws17.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s18-1">
+<span class="num">18-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>UDP</dt>
+<dd>TCP식 연결·재전송 절차가 내장되지 않은 전달 방식</dd>
+</div>
+<div>
+<dt>DHCP</dt>
+<dd>주소와 네트워크 설정을 빌려 받는 체계</dd>
+</div>
+<div>
+<dt>임대</dt>
+<dd>일정 기간 설정을 사용하도록 받는 것</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-18-concept-0">
+<h2 id="s18-2">
+<span class="num">18-2</span>쉽게 풀어 읽기</h2>
+<p>모든 대화가 TCP처럼 먼저 연결 인사를 하는 것은 아닙니다. UDP 자체에는 같은 방식의 인사와 재전송 기능이 없습니다.</p>
+<p>그렇다고 UDP를 쓰는 프로그램이 다시 묻지 못하는 것은 아닙니다. 프로그램이 스스로 시간을 재고 같은 질문을 다시 보낼 수 있습니다.</p>
+<p>DHCP는 주소 설정을 자동으로 받는 데 쓰입니다. 처음 빌리는 대표 과정은 찾기 → 제안 → 요청 → 승인입니다. 이미 빌린 주소를 갱신하면 일부 장면만 보일 수 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 20 · DHCP: 처음 주소를 빌리는 과정</div>
+<div class="diagram-scroll" tabindex="0" aria-label="DHCP: 처음 주소를 빌리는 과정 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" role="img" aria-labelledby="fig-16-title fig-16-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-16-title">DHCP: 처음 주소를 빌리는 과정</title>
+<desc id="fig-16-desc">처음 임대의 대표 흐름입니다. 갱신이나 중간부터 수집한 파일에서는 일부 장면만 보일 수 있습니다.</desc>
+<defs>
+<marker id="fig-16-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="480" rx="12" fill="#fbfdfb"/>
+<rect x="30" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="42" y="37" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 57 59 L 57 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 47 67 L 67 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="82" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">클라이언트</text>
+<text x="82" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">네트워크 설정 필요</text>
+<rect x="440" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="453" y="34" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 459 44 L 475 44" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 54 L 475 54" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 64 L 475 64" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="492" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">DHCP 서버</text>
+<text x="492" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">주소와 옵션 제공</text>
+<path d="M 155 112 L 155 464" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 565 112 L 565 464" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="360" y="137" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">Discover · 설정을 찾습니다.</text>
+<path d="M 155 150 L 565 150" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-16-arrow)"/>
+<text x="360" y="174" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">클라이언트가 시작</text>
+<text x="360" y="213" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">Offer · 이 주소를 제안합니다.</text>
+<path d="M 565 226 L 155 226" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-16-arrow)"/>
+<text x="360" y="250" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">서버의 제안</text>
+<text x="360" y="289" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">Request · 이 설정을 요청합니다.</text>
+<path d="M 155 302 L 565 302" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-16-arrow)"/>
+<text x="360" y="326" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">선택을 전달</text>
+<text x="360" y="365" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">ACK · 임대를 승인합니다.</text>
+<path d="M 565 378 L 155 378" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-16-arrow)"/>
+<text x="360" y="402" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">주소·마스크·게이트웨이·DNS 등</text>
+</svg>
+</div>
+<figcaption>처음 임대의 대표 흐름입니다. 갱신이나 중간부터 수집한 파일에서는 일부 장면만 보일 수 있습니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>DNS 프로그램이 답이 없어 다시 질문하는 것은 프로그램 수준의 재시도일 수 있습니다. TCP 재전송과 이름을 섞지 않습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>그림의 네 메시지를 순서대로 읽습니다.</li>
+<li>각 메시지를 누가 보내는지 손으로 짚습니다.</li>
+<li>갱신에서는 앞 장면이 빠질 수 있음을 말해 봅니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s18-3">
+<span class="num">18-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-18-1" data-key="17-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-18-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. UDP를 사용하는 프로그램이 스스로 재시도할 수 있나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q17-0" value="0">
+<span>가능하다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q17-0" value="1">
+<span>불가능하다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="17">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-18-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>UDP 자체의 기능과 앱의 기능을 나눕니다</h4>
+<p>UDP에는 TCP처럼 내장된 연결 협상·ACK·재전송 상태 추적이 없습니다. 하지만 UDP를 쓰는 앱이 자체 타이머와 응답 확인을 만들 수 있습니다. “UDP에 재전송이 없다”와 “UDP 앱은 절대로 재시도할 수 없다”는 다른 말입니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>DNS 클라이언트가 응답이 없을 때 질의를 다시 보내는 것은 앱 수준의 재시도 예입니다. QUIC도 UDP 위에서 전송 기능을 구현합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 같은 UDP 메시지가 반복되면 TCP 재전송 플래그를 찾는 대신 해당 프로토콜의 요청 ID와 타이머를 봅니다.</p>
+<a class="concept-question" href="#question-18-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-18-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>DHCP는 항상 네 단계가 통째로 보이지 않습니다</h4>
+<p>Discover→Offer→Request→ACK는 최초 주소 임대의 대표 절차입니다. 이미 임대한 주소를 갱신하는 경우 Request/ACK 중심 흐름이 보일 수 있고, 캡처를 늦게 시작하면 앞부분은 기록되지 않습니다. 고정 IP 장비는 DHCP를 쓰지 않을 수도 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>영화를 중간부터 녹화했다고 첫 장면이 실제로 존재하지 않았던 것은 아닙니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 운영 중인 PC에서 이 장면을 만들려고 무작정 IP를 해제하면 접속을 잃을 수 있습니다. 샘플 파일이나 격리 실습을 사용합니다.</p>
+<a class="concept-question" href="#question-18-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>UDP에는 TCP식 핸드셰이크와 재전송이 없습니다. 필요한 신뢰성은 애플리케이션이 구현할 수 있습니다. DNS·음성·게임·QUIC 등 여러 용도가 있으므로 “UDP=악성”도 “UDP=손실 허용”도 단순화입니다.</p>
+<h3>DHCP 네 단계</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>뜻</th>
+<th>확인 항목</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover</td>
+<td>사용할 설정을 찾는다</td>
+<td>클라이언트 MAC·Transaction ID</td>
+</tr>
+<tr>
+<td>Offer</td>
+<td>서버가 주소를 제안한다</td>
+<td>제안 IP·서버 식별자</td>
+</tr>
+<tr>
+<td>Request</td>
+<td>클라이언트가 요청한다</td>
+<td>선택 주소·서버</td>
+</tr>
+<tr>
+<td>ACK</td>
+<td>임대와 옵션을 승인한다</td>
+<td>마스크·게이트웨이·DNS·임대 시간</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>갱신에서는 네 단계가 모두 나타나지 않을 수 있습니다. DHCP가 안 보이면 고정 IP 또는 이미 임대한 상태일 수도 있습니다. 실습을 위해 사용 중인 원격 접속 PC에서 IP를 해제하지 마세요. 기존 캡처나 격리된 실습 환경을 이용합니다.</p>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>udp
+udp.port == 67 or udp.port == 68
+udp.port == 5353
+udp.port == 5355
+udp.port == 1900</code>
+</pre>
+</div>
+<h3>정상적인 배경 소음</h3>
+<ul>
+<li>mDNS: 로컬 이름 발견, 흔히 UDP 5353.</li>
+<li>LLMNR: 로컬 이름 해석, 흔히 UDP 5355.</li>
+<li>SSDP: 장치·서비스 발견, 흔히 UDP 1900.</li>
+<li>같은 질문을 여러 장비가 하는 것 자체가 공격 증거는 아닙니다. 기준선과 발신 장비 역할을 비교합니다.</li>
+</ul>
+<details>
+<summary>심화 · 이름 해석 악용을 조사할 때</summary>
+<div class="detail-body">
+<p>예상하지 못한 호스트가 다수 이름에 응답하고 뒤이어 인증 시도가 관측되면 조사할 가치가 있습니다. 하지만 패킷만으로 자격증명 탈취 성공을 단정하지 않습니다. 응답자 자산·승인된 이름 서비스·단말 보안 로그·인증 서버 로그를 연결하고, 정책 개선은 운영 영향 검토 후 수행합니다.</p>
+</div>
+</details>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-18-2" data-key="17-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-18-concept-1">UDP 자체의 기능과 앱의 기능을 나눕니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. UDP 앱이 재시도를 구현할 수 있는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q17-1" value="0">
+<span>가능하다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q17-1" value="1">
+<span>불가능하다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-18-3" data-key="17-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-18-concept-2">DHCP는 항상 네 단계가 통째로 보이지 않습니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. DHCP 캡처에 Discover가 없으면 반드시 오류인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q17-2" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q17-2" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="17">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

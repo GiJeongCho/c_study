@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 10 · 녹화하고, 한 번 해보고, 저장하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws10">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 02 · 화면과 첫 캡처</p>
+  <div class="bignum">10</div>
+  <h1>녹화하고, 한 번 해보고, 저장하기</h1>
+  <p class="lede">짧은 실습 하나를 기록하고 끝낸다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws09.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s10-1">
+<span class="num">10-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>시작</dt>
+<dd>지금부터 기록하기</dd>
+</div>
+<div>
+<dt>중지</dt>
+<dd>더 이상 기록하지 않기</dd>
+</div>
+<div>
+<dt>원본</dt>
+<dd>처음 저장한 전체 기록</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-10-concept-0">
+<h2 id="s10-2">
+<span class="num">10-2</span>쉽게 풀어 읽기</h2>
+<p>휴대전화로 동영상을 찍듯, 캡처도 행동하기 전에 시작합니다. 기록을 켠 뒤 테스트를 하고, 끝나면 멈춥니다.</p>
+<p>처음에는 많은 행동을 하지 마세요. ping은 “상대가 응답할 수 있나요?”라고 묻는 명령입니다. 허가된 자신의 게이트웨이에 이 질문을 네 번 보내는 한 가지 동작이면 충분합니다.</p>
+<p>멈춤 버튼은 인터넷을 끊는 버튼이 아닙니다. 기록만 멈춥니다. 저장한 원본은 남기고 이후 분석용 사본을 따로 만들 수 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 10 · 첫 캡처의 다섯 장면</div>
+<div class="diagram-scroll" tabindex="0" aria-label="첫 캡처의 다섯 장면 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 450" role="img" aria-labelledby="fig-5-title fig-5-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-5-title">첫 캡처의 다섯 장면</title>
+<desc id="fig-5-desc">시작 버튼을 누르는 것보다 재현 전후의 조건을 기록하고 원본을 보존하는 것이 중요합니다.</desc>
+<defs>
+<marker id="fig-5-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="450" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">준비</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">질문 · 인터페이스 · 시각을 정한다.</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-5-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">시작</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">먼저 캡처하고 나중에 행동한다.</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-5-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">재현</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">ping 또는 테스트 요청을 한 번 수행한다.</text>
+<path d="M 360 252 L 360 267" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-5-arrow)"/>
+<rect x="40" y="270" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="297" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">04</text>
+<text x="110" y="298" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">중지·저장</text>
+<text x="110" y="321" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">원본을 저장하고 실제 행동 시각을 메모한다.</text>
+<path d="M 360 334 L 360 349" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-5-arrow)"/>
+<rect x="40" y="352" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="379" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">05</text>
+<text x="110" y="380" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">분석</text>
+<text x="110" y="403" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">표시 필터로 좁히되 원본은 그대로 둔다.</text>
+</svg>
+</div>
+<figcaption>시작 버튼을 누르는 것보다 재현 전후의 조건을 기록하고 원본을 보존하는 것이 중요합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>14시 30분에 기록 시작 → ping 4번 → 기록 중지 → 파일 저장. “언제 무엇을 했는지”도 적으면 나중에 해당 장면을 찾기 쉽습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>와이어샤크에서 실제 사용하는 인터페이스를 더블클릭해 캡처를 시작합니다.</li>
+<li>명령 프롬프트에 ping -n 4 를 쓰고, 뒤에 ipconfig에서 확인한 기본 게이트웨이의 실제 주소를 붙여 Enter를 누릅니다. 주소를 모르면 실습을 멈추고 이전 단원에서 먼저 확인합니다.</li>
+<li>명령이 끝나면 와이어샤크의 빨간 정지 버튼을 누릅니다. File → Save As로 저장하고 동작 시각을 메모합니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s10-3">
+<span class="num">10-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-10-1" data-key="9-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-10-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 기록을 시작할 알맞은 시점은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q9-0" value="0">
+<span>테스트 행동 전</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q9-0" value="1">
+<span>테스트가 다 끝난 뒤</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="9">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-10-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>표시 필터는 지우개가 아니라 돋보기입니다</h4>
+<p>icmp를 입력하고 적용하면 ICMP가 아닌 프레임은 목록에서 숨겨집니다. 파일 전체의 프레임 번호는 바뀌지 않아 #3 다음에 #7이 나타날 수 있습니다. 필터를 지우면 다시 전체를 볼 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>사진 앨범에서 “여행 사진만 보기”를 선택해도 다른 사진이 삭제되지 않는 것과 같습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 필터 적용과 선택 패킷만 새 파일로 내보내기는 다릅니다. 내보내기 범위는 별도로 확인합니다.</p>
+<a class="concept-question" href="#question-10-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-10-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>재현이 끝나면 중지하고 원본을 남깁니다</h4>
+<p>짧은 실습은 질문에 필요한 동작 전후가 들어오면 중지합니다. 계속 캡처하면 파일이 커지고 관계없는 데이터가 늘어납니다. 원본·재현 시각·인터페이스·필터를 기록해야 나중에 어느 장면을 찾을지 알 수 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>14:30:10에 ping을 시작했다면 캡처 파일명만 남기지 말고 그 동작 시각과 타임존도 적습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · “중지”는 네트워크를 끊는 버튼이 아니라 기록을 멈추는 버튼입니다.</p>
+<a class="concept-question" href="#question-10-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<ol>
+<li>문제를 한 문장으로 적습니다. 예: “내 게이트웨이의 ICMP 응답이 보이는가?”</li>
+<li>지나갈 인터페이스를 고릅니다. 첫 실습에서는 캡처 필터를 비웁니다.</li>
+<li>인터페이스를 더블클릭해 캡처를 시작합니다.</li>
+<li>자신의 게이트웨이에 <code>ping -n 4 게이트웨이주소</code>를 실행합니다. 글자 그대로 입력하지 말고 실제 주소로 바꿉니다.</li>
+<li>빨간 정지 버튼으로 중지합니다. 표시 필터에 <code>arp or icmp</code>를 넣고 Enter를 누릅니다.</li>
+<li>File → Save As에서 pcapng로 저장합니다. 예: <code>20261116_143000_KST_client_ping.pcapng</code>.</li>
+<li>캡처 시작·종료 시각, 동작 시각, 인터페이스, 필터, 사용 버전을 기록합니다.</li>
+</ol>
+<aside class="box tip">
+<strong>응답이 없을 수도 있습니다</strong>
+<p>실제 네트워크는 ICMP를 제한할 수 있습니다. 응답이 없는 실습도 실패가 아니라 관찰 결과입니다. 정상 요청·응답을 확실히 공부하려면 합성 파일 A를 사용하세요.</p>
+</aside>
+<h3>저장할 때 구분할 것</h3>
+<ul>
+<li>원본: 처음 수집한 전체 데이터. 덮어쓰지 않습니다.</li>
+<li>분석본: 필요한 패킷만 Export Specified Packets로 내보낸 사본. 선택 범위와 “Displayed” 여부를 확인합니다.</li>
+<li>pcapng: 인터페이스·주석 같은 추가 정보를 보존할 수 있는 형식. 포함된 민감 정보도 확인합니다.</li>
+<li>표시 필터: 화면을 줄여 보여줄 뿐 원본에서 지우지 않습니다.</li>
+</ul>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>요청과 응답 짝짓기</h3>
+<p>
+<b>준비</b> · 파일 A 또는 자신이 저장한 ping 캡처</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>Echo Request와 Echo Reply는 방향이 반대이고 Identifier와 Sequence Number가 맞는지 확인합니다. 표시 필터가 숨긴 프레임도 원본 번호를 유지하므로 #3 다음에 #5가 나오는 것 자체는 손상이 아닙니다. 캡처 시작·종료 때문에 한쪽 짝만 있는 경우도 있습니다.</p>
+</aside>
+<ol>
+<li>필터에 icmp를 입력합니다.</li>
+<li>Echo Request 하나를 골라 Identifier와 Sequence Number를 적습니다.</li>
+<li>반대 방향의 Echo Reply에서 같은 값을 찾습니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>합성 A에서는 #3↔#4, #5↔#6이 한 쌍입니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 라이브 캡처는 응답 차단·IPv6 사용·다른 인터페이스 등으로 다를 수 있습니다.</p>
+<p>
+<b>생각할 문제</b> · 패킷 번호가 중간중간 빠지면 파일이 손상된 것인가요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. 표시 필터가 다른 패킷을 숨기면 원본 프레임 번호가 띄엄띄엄 보입니다.</p>
+</div>
+</details>
+</section>
+<p class="source">공식 참고 · <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection" target="_blank" rel="noopener noreferrer">표시 필터와 원본 보존 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-10-2" data-key="9-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-10-concept-1">표시 필터는 지우개가 아니라 돋보기입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 표시 필터 icmp를 적용하면 나머지 패킷은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q9-1" value="0">
+<span>원본에서 삭제된다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q9-1" value="1">
+<span>화면에서만 숨겨진다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-10-3" data-key="9-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-10-concept-2">재현이 끝나면 중지하고 원본을 남깁니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 재현 후 가장 먼저 할 일은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q9-2" value="0">
+<span>무한히 캡처한다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q9-2" value="1">
+<span>캡처를 중지하고 원본과 재현 시각을 보존한다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="9">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

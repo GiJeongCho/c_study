@@ -83,6 +83,7 @@
       <h1>printf 한 줄에서<br><em>코어뱅킹</em>까지</h1>
       <p class="lede">C를 처음 보는 사람이 은행 원장을 다루는 개발자가 되기까지 필요한 모든 것을 담았습니다. 문법마다 "왜 이렇게 동작하는가"를 메모리 그림으로 따라가고, 실수하는 지점과 해결법, 예시문제와 CS 면접 질문까지 함께 다룹니다.</p>
       <div class="cta">
+        <a class="btn ghost" href="ws01.html" id="ws-entry">Wireshark 패킷 분석</a>
         <a class="btn primary" href="ch01.html">1장부터 시작하기</a>
         <a class="btn ghost resume" id="resume" href="ch01.html" hidden>이어서 보기</a>
       </div>
@@ -128,6 +129,14 @@
     "부록": "아스키 코드표, 선택 정렬, 여기서 잠깐 모음, 실무 체크리스트."
   };
   var h = "";
+  try {
+    var savedWS = localStorage.getItem("ws-course-last");
+    if (/^ws(0[1-9]|[12][0-9]|3[0-8])$/.test(savedWS)) {
+      var entry = document.getElementById("ws-entry");
+      entry.href = savedWS + ".html";
+      entry.textContent = "Wireshark 이어보기 · " + savedWS.slice(2) + "장";
+    }
+  } catch (e) {}
   COURSE.forEach(function (p) {
     h += '<div class="part-head"><h2>' + p.part + "</h2><p>" + (notes[p.part] || "") + "</p></div><div class=\"toc\">";
     p.chapters.forEach(function (c) {

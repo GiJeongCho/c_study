@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 37 · 모를 때 찾아 쓰는 사전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws37">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 08 · 필요할 때 찾기</p>
+  <div class="bignum">37</div>
+  <h1>모를 때 찾아 쓰는 사전</h1>
+  <p class="lede">필터를 외우지 않고 목적에 맞게 찾는다.</p>
+</header>
+<section class="new-words">
+<h2 id="s37-1">
+<span class="num">37-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>필터 사전</dt>
+<dd>질문에 맞는 보기 조건 모음</dd>
+</div>
+<div>
+<dt>용어 사전</dt>
+<dd>어려운 말을 풀어쓴 목록</dd>
+</div>
+<div>
+<dt>문법</dt>
+<dd>조건을 쓰는 형식</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-37-concept-0">
+<h2 id="s37-2">
+<span class="num">37-2</span>쉽게 풀어 읽기</h2>
+<p>모든 표현을 외울 필요는 없습니다. “DNS 요청만 보고 싶다”처럼 먼저 질문을 만들고 사전에서 맞는 필터를 찾습니다.</p>
+<p>조건이 맞게 쓰였어도 결과가 0개일 수 있습니다. 파일에 그 패킷이 없거나, 암호화·다른 인터페이스 등의 이유로 관측하지 못할 수 있습니다.</p>
+<p>stream 번호는 그 파일 안에서 붙인 번호입니다. 다른 파일의 같은 번호가 같은 연결이라는 뜻은 아닙니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 39 · 녹색 필터는 검색 결과를 보장하지 않는다</div>
+<div class="diagram-scroll" tabindex="0" aria-label="녹색 필터는 검색 결과를 보장하지 않는다 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 397" role="img" aria-labelledby="fig-29-title fig-29-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-29-title">녹색 필터는 검색 결과를 보장하지 않는다</title>
+<desc id="fig-29-desc">기본 색상 테마에서 녹색은 보통 문법이 유효하다는 표시입니다. 테마와 버전에 따라 표현이 달라도 문법 검증과 일치 여부는 별개입니다.</desc>
+<defs>
+<marker id="fig-29-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="397" rx="12" fill="#fbfdfb"/>
+<text x="35" y="38" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">필터 결과를 판단하는 두 단계</text>
+<rect x="55" y="65" width="610" height="65" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="360" y="105" font-size="22" fill="#203e49" text-anchor="middle" font-weight="700">① 문법이 유효한가?</text>
+<path d="M 360 134 L 360 168" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-29-arrow)"/>
+<rect x="55" y="175" width="610" height="65" rx="12" fill="#edf2f8" stroke="#b9d6ce"/>
+<text x="360" y="215" font-size="22" fill="#203e49" text-anchor="middle" font-weight="700">② 일치하는 패킷이 있는가?</text>
+<path d="M 360 244 L 360 278" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-29-arrow)"/>
+<rect x="55" y="285" width="610" height="87" rx="12" fill="#fff0dc" stroke="#d7b989"/>
+<text x="360" y="320" font-size="20" fill="#203e49" text-anchor="middle" font-weight="700">유효한 필터도 결과는 0개일 수 있음</text>
+<text x="360" y="350" font-size="16" fill="#203e49" text-anchor="middle" font-weight="400">필드 없음 · 조건 불일치 · 암호화 · 캡처 위치를 점검</text>
+</svg>
+</div>
+<figcaption>기본 색상 테마에서 녹색은 보통 문법이 유효하다는 표시입니다. 테마와 버전에 따라 표현이 달라도 문법 검증과 일치 여부는 별개입니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>DNS가 없는 파일에서 dns 필터는 문법이 맞지만 결과가 비어 있을 수 있습니다. 빈 결과와 문법 오류를 구분합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>아래 검색창에 DNS를 입력합니다.</li>
+<li>원하는 목적의 필터를 하나 고릅니다.</li>
+<li>예제 주소나 이름은 실제 분석 대상에 맞게 바꿉니다.</li>
+</ol>
+</section>
+<h2 id="s37-3">
+<span class="num">37-3</span>필터 찾아보기</h2>
+<label class="search-label" for="filterSearch">필터 찾기</label>
+<input id="filterSearch" class="wide-input" placeholder="예: 재전송, DNS, 443" type="search">
+<div id="filterLibrary">
+</div>
+<section class="quiz">
+<h2 id="s37-4">
+<span class="num">37-4</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-37-1" data-key="36-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-37-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 문법이 맞는 필터에도 결과가 0개일 수 있나요?</legend>
+<label class="quiz-option">
+<input type="radio" name="q36-0" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q36-0" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="36">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-37-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>stream index는 파일 안의 분석용 번호입니다</h4>
+<p>tcp.stream은 Wireshark가 해당 파일에서 연결 흐름을 묶어 붙인 인덱스입니다. 다른 파일에서 같은 숫자라고 같은 연결이 되는 것은 아닙니다. 파일을 잘라 저장하거나 캡처 시작 시점이 다르면 번호가 달라질 수도 있습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>앨범 A의 사진 3번과 앨범 B의 사진 3번이 같은 사진이라는 보장이 없는 것과 같습니다. 연결 비교에는 주소·포트·시간·SEQ 등을 사용합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · stream 번호는 편리한 파일 내부 손잡이이며 전 세계적으로 유일한 연결 ID가 아닙니다.</p>
+<a class="concept-question" href="#question-37-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-37-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>문법 통과와 검색 결과는 다른 질문입니다</h4>
+<p>기본 테마의 녹색 필터 표시는 일반적으로 문법이 유효하다는 뜻입니다. 유효한 조건을 입력했어도 파일에 해당 프로토콜·필드·주소가 없으면 0개가 나옵니다. 색 표현은 버전·테마에 따라 다를 수 있으므로 오류 안내와 필드 자동완성도 확인합니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>ARP만 있는 파일에 tcp.port == 80을 입력하면 문장은 맞아도 일치하는 TCP 패킷이 없을 수 있습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 결과 0개를 곧바로 필터 문법 오류나 실제 트래픽 부재로 해석하지 않습니다.</p>
+<a class="concept-question" href="#question-37-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>아래 필터는 <b>표시 필터</b>입니다. 예제 IP·이름·stream 번호는 실제 분석 대상에 맞게 바꾸세요. 필터가 유효해도 결과가 비어 있을 수 있습니다. “필드 없음”과 “조건 불일치”도 구분합니다.</p>
+<h3>초보자를 위한 용어 사전</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>용어</th>
+<th>풀어서 말하면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIC / 인터페이스</td>
+<td>네트워크에 드나드는 장치 또는 논리적 출입문</td>
+</tr>
+<tr>
+<td>MAC</td>
+<td>같은 링크에서 사용하는 주소</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>네트워크 계층 주소</td>
+</tr>
+<tr>
+<td>포트</td>
+<td>전송 계층의 서비스/프로세스 구분 번호</td>
+</tr>
+<tr>
+<td>5-tuple</td>
+<td>출발 IP·출발 포트·목적 IP·목적 포트·전송 프로토콜</td>
+</tr>
+<tr>
+<td>세션 / stream</td>
+<td>서로 관련된 통신 흐름; 파일마다 인덱스가 달라질 수 있음</td>
+</tr>
+<tr>
+<td>payload</td>
+<td>해당 계층에서 운반하는 실제 내용</td>
+</tr>
+<tr>
+<td>디섹터</td>
+<td>프로토콜 구조를 해석하는 Wireshark 모듈</td>
+</tr>
+<tr>
+<td>재조립</td>
+<td>여러 조각을 합쳐 원래 메시지 복원</td>
+</tr>
+<tr>
+<td>RTT</td>
+<td>왕복에 걸린 관측 시간</td>
+</tr>
+<tr>
+<td>지터</td>
+<td>도착 간격 또는 지연의 변동; 정의와 측정법 명시 필요</td>
+</tr>
+<tr>
+<td>처리량 / goodput</td>
+<td>전달량 / 유용한 앱 데이터 전달량; 측정 계층 구분</td>
+</tr>
+<tr>
+<td>MTU / MSS</td>
+<td>링크가 운반할 IP 패킷 크기 한계 / TCP 데이터 크기 관련 협상</td>
+</tr>
+<tr>
+<td>SACK</td>
+<td>연속 ACK 외에 받은 구간을 선택적으로 알리는 TCP 옵션</td>
+</tr>
+<tr>
+<td>SPAN / TAP</td>
+<td>스위치 미러링 / 링크 트래픽 복제 장치</td>
+</tr>
+<tr>
+<td>snaplen</td>
+<td>패킷당 저장할 최대 바이트 수</td>
+</tr>
+<tr>
+<td>pcap / pcapng</td>
+<td>패킷 기록 파일 형식; pcapng는 추가 메타데이터 지원</td>
+</tr>
+<tr>
+<td>IOC</td>
+<td>조사에 사용하는 침해 지표; 단독 확증 아님</td>
+</tr>
+<tr>
+<td>기준선</td>
+<td>같은 조건에서 관찰한 정상 동작 특성</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>분석을 마치기 전 10문항</h3>
+<ol>
+<li>내 질문이 한 문장으로 분명한가?</li>
+<li>캡처 위치와 인터페이스를 아는가?</li>
+<li>타임존·시간 오차·재현 시각을 기록했는가?</li>
+<li>양방향과 수집 누락·잘림을 점검했는가?</li>
+<li>표시 필터가 중요한 증거를 숨기지 않는가?</li>
+<li>전체 흐름에서 순서·방향·번호를 읽었는가?</li>
+<li>오프로딩·캐시·암호화를 고려했는가?</li>
+<li>정상 대안을 최소 하나 검토했는가?</li>
+<li>원본·해시·필터·패킷 번호를 남겼는가?</li>
+<li>추정과 사실을 구분하고 다음 검증을 제안했는가?</li>
+</ol>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-37-2" data-key="36-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-37-concept-1">stream index는 파일 안의 분석용 번호입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. stream 번호는 다른 파일에서도 같은 연결을 보장하는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q36-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q36-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-37-3" data-key="36-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-37-concept-2">문법 통과와 검색 결과는 다른 질문입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 필터가 녹색인데 결과가 0개라면?</legend>
+<label class="quiz-option">
+<input type="radio" name="q36-2" value="0">
+<span>문법이 틀렸다는 뜻</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q36-2" value="1">
+<span>문법은 유효하지만 일치하는 패킷이 없을 수 있다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="36">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

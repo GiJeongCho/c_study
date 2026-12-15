@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 21 · 카메라 밖에서 일어난 일은 모릅니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws21">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 04 · 장애 원인 좁히기</p>
+  <div class="bignum">21</div>
+  <h1>카메라 밖에서 일어난 일은 모릅니다</h1>
+  <p class="lede">한 지점에서 안 보인 것과 실제로 없는 것을 구별한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws20.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s21-1">
+<span class="num">21-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>수집 지점</dt>
+<dd>어디에서 기록했는가</dd>
+</div>
+<div>
+<dt>누락</dt>
+<dd>있던 패킷을 기록하지 못한 것</dd>
+</div>
+<div>
+<dt>양방향</dt>
+<dd>보내는 쪽과 돌아오는 쪽 모두</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-21-concept-0">
+<h2 id="s21-2">
+<span class="num">21-2</span>쉽게 풀어 읽기</h2>
+<p>내 집 앞 카메라에 택배가 안 보인다고 판매자가 발송하지 않았다고 확정할 수는 없습니다. 다른 곳에서 멈췄을 수 있습니다.</p>
+<p>패킷도 같습니다. 내 PC에서 답이 안 보여도 서버가 답을 만들지 않았는지, 중간에 사라졌는지, 기록을 놓쳤는지는 아직 모릅니다.</p>
+<p>그래서 “이 기록에서는 답을 찾지 못했다”라고 먼저 씁니다. 서버 쪽 기록과 비교하면 범위를 더 좁힐 수 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 23 · 한쪽 카메라로는 경로 전체를 알 수 없다</div>
+<div class="diagram-scroll" tabindex="0" aria-label="한쪽 카메라로는 경로 전체를 알 수 없다 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 365" role="img" aria-labelledby="fig-6-title fig-6-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-6-title">한쪽 카메라로는 경로 전체를 알 수 없다</title>
+<desc id="fig-6-desc">응답이 중간에서 손실되는 상황은 가능한 가설의 예입니다. 실제 원인은 양측 캡처와 로그로 확인해야 합니다.</desc>
+<defs>
+<marker id="fig-6-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="365" rx="12" fill="#fbfdfb"/>
+<rect x="22" y="25" width="205" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="34" y="42" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 49 64 L 49 72" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 39 72 L 59 72" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="74" y="59" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">클라이언트</text>
+<text x="74" y="85" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">캡처 지점 A</text>
+<rect x="257" y="25" width="205" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<circle cx="284" cy="60" r="17" fill="#fff" stroke="#56817d"/>
+<text x="284" y="67" font-size="20" fill="#203e49" text-anchor="middle" font-weight="400">↔</text>
+<text x="309" y="59" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">중간 경로</text>
+<text x="309" y="85" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">방화벽 · 라우터</text>
+<rect x="492" y="25" width="205" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="505" y="39" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 511 49 L 527 49" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 511 59 L 527 59" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 511 69 L 527 69" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="544" y="59" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">서버</text>
+<text x="544" y="85" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">캡처 지점 B</text>
+<path d="M 120 112 L 120 336" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 360 112 L 360 336" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 590 112 L 590 336" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 120 155 L 590 155" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-6-arrow)"/>
+<text x="360" y="142" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">요청이 서버에 도착한 경우</text>
+<path d="M 590 232 L 360 232" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-6-arrow)"/>
+<text x="470" y="219" font-size="17" fill="#203e49" text-anchor="middle" font-weight="400">서버가 응답</text>
+<path d="M 360 232 L 120 232" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#fig-6-arrow)"/>
+<text x="235" y="265" font-size="16" fill="#9a5c24" text-anchor="middle" font-weight="400">이 구간에서 손실?</text>
+<text x="360" y="315" font-size="19" fill="#203e49" text-anchor="middle" font-weight="700">A에서 응답이 안 보임 ≠ 서버가 응답하지 않음</text>
+</svg>
+</div>
+<figcaption>응답이 중간에서 손실되는 상황은 가능한 가설의 예입니다. 실제 원인은 양측 캡처와 로그로 확인해야 합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>서버 기록에는 답을 보낸 장면이 있고 내 PC 기록에는 없다면, 서버가 전혀 답하지 않았다는 설명은 약해집니다. 돌아오는 길과 기록 누락을 확인합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>그림에서 왼쪽과 오른쪽 관찰 지점을 찾습니다.</li>
+<li>왼쪽만 봤을 때 모르는 것을 하나 말합니다.</li>
+<li>원인을 단정하지 않은 문장을 한 줄 씁니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s21-3">
+<span class="num">21-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-21-1" data-key="20-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-21-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 내 캡처에 답이 없다는 것만으로 확정할 수 있는 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q20-0" value="0">
+<span>서버 전원이 꺼졌다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q20-0" value="1">
+<span>내 기록에서 답을 관측하지 못했다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="20">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-21-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>보이지 않는 이유를 네 갈래로 나눕니다</h4>
+<p>클라이언트 캡처에 응답이 없을 때는 ① 서버가 응답하지 않았거나 ② 응답이 중간에서 사라졌거나 ③ 다른 경로로 지나갔거나 ④ 수집기가 놓쳤을 수 있습니다. 파일에 없는 것을 서버 내부에서 일어나지 않았다고 바로 바꾸어 말할 수 없습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>서버 측 파일에 응답 송신이 있고 클라이언트 측 파일에 없다면 역방향 경로 또는 클라이언트 수집 누락을 조사합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 두 지점의 시계를 맞추고 같은 5-tuple·SEQ·길이 등으로 패킷을 연결해야 합니다.</p>
+<a class="concept-question" href="#question-21-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-21-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>드롭 0의 보장 범위는 수집기 안입니다</h4>
+<p>SPAN은 스위치가 선택한 트래픽을 복제해 수집 포트로 보내는 방식입니다. 복제 과정이 과부하되면 수집기에 도착하기도 전에 빠질 수 있습니다. 수집기가 표시하는 dropped count는 그 앞 단계의 모든 누락을 알려주는 전능한 숫자가 아닙니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>10개의 편지가 배달소에서 빠지고 나머지 90개를 수취인이 모두 받았다면, 수취인의 “받은 편지 중 분실 0”과 원래 발송 100개는 양립합니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 수집기 드롭 0만 보고 실제 네트워크 손실도 0이라고 쓰지 마세요.</p>
+<a class="concept-question" href="#question-21-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>한 골목의 CCTV만 보고 도시 전체에서 사고가 없었다고 말할 수 없습니다. 패킷 분석도 같습니다. <b>캡처 파일은 네트워크 전체가 아니라 특정 위치·시간·수집 조건에서 본 일부</b>입니다.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>위치</th>
+<th>잘 보이는 것</th>
+<th>놓치기 쉬운 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>클라이언트 NIC</td>
+<td>내 요청과 도착한 응답</td>
+<td>원격 구간에서 실제로 전송된 패킷</td>
+</tr>
+<tr>
+<td>서버 NIC</td>
+<td>서버에 도착한 요청·서버 송신</td>
+<td>중간 방화벽이 드롭한 요청</td>
+</tr>
+<tr>
+<td>스위치 SPAN</td>
+<td>미러링 대상으로 지정된 트래픽</td>
+<td>과부하로 빠진 패킷·설정 밖 VLAN</td>
+</tr>
+<tr>
+<td>TAP</td>
+<td>물리 링크의 복제 트래픽</td>
+<td>다른 링크·비대칭 경로</td>
+</tr>
+<tr>
+<td>루프백</td>
+<td>동일 PC 안의 통신</td>
+<td>외부 NIC 트래픽</td>
+</tr>
+<tr>
+<td>Wi-Fi 일반 캡처</td>
+<td>자신의 데이터 통신</td>
+<td>다른 채널과 모든 관리·제어 프레임</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="box warn">
+<strong>Promiscuous mode의 한계</strong>
+<p>무차별 모드를 켜도 스위치가 내 포트로 보내지 않는 타인의 유니캐스트까지 보이지는 않습니다. 전체망 관찰은 승인된 SPAN/TAP 설계가 필요합니다. Wi-Fi 모니터 모드는 별개이며 하드웨어·드라이버·채널 조건을 맞춰야 합니다.</p>
+</aside>
+<h3>수집 품질 체크</h3>
+<ul>
+<li>양방향이 보이는가? 한쪽만 보이면 RTT·손실 판단을 유보합니다.</li>
+<li>캡처 시작 전에 연결이 만들어졌는가? 핸드셰이크가 없다고 비정상은 아닙니다.</li>
+<li>Dropped packets와 인터페이스 통계를 확인했는가? 0이어도 상위 미러링 구간 손실까지 부정하지 못합니다.</li>
+<li>Snaplen 때문에 패킷이 잘렸는가? <code>frame.cap_len &lt; frame.len</code>을 확인합니다.</li>
+<li>중복 미러링·여러 인터페이스가 같은 패킷을 두 번 기록했는가?</li>
+<li>여러 장비의 시각은 동기화되었는가? 타임존과 오차를 기록합니다.</li>
+</ul>
+<details>
+<summary>심화 · 두 지점으로 손실 구간 좁히기</summary>
+<div class="detail-body">
+<p>클라이언트 캡처 A에 특정 SEQ 범위가 있고 서버 캡처 B에는 없으면 A와 B 사이 손실이 가설이 됩니다. 단, B의 캡처 누락부터 배제해야 합니다. 반대로 서버가 요청을 받고 응답을 송신했는데 클라이언트가 못 받았다면 역방향 경로를 조사합니다. 단순 프레임 번호는 파일마다 달라서 비교 키가 아닙니다. 5-tuple·SEQ·길이·payload 일부·시간 보정 값을 조합하세요.</p>
+</div>
+</details>
+<p class="source">공식 참고 · <a href="https://wiki.wireshark.org/CaptureSetup/Ethernet" target="_blank" rel="noopener noreferrer">Ethernet 캡처 설계 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-21-2" data-key="20-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-21-concept-1">보이지 않는 이유를 네 갈래로 나눕니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 클라이언트 캡처에 응답이 없으면 서버가 응답하지 않았다고 확정할 수 있나?</legend>
+<label class="quiz-option">
+<input type="radio" name="q20-1" value="0">
+<span>예</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q20-1" value="1">
+<span>아니요</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-21-3" data-key="20-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-21-concept-2">드롭 0의 보장 범위는 수집기 안입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. SPAN 수신 측의 dropped count가 0이면 모든 패킷을 받은 것인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q20-2" value="0">
+<span>항상 그렇다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q20-2" value="1">
+<span>미러링 장비 앞단에서 누락했을 가능성이 남는다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="20">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 22 · 같은 내용을 왜 또 보낼까요?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws22">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 04 · 장애 원인 좁히기</p>
+  <div class="bignum">22</div>
+  <h1>같은 내용을 왜 또 보낼까요?</h1>
+  <p class="lede">반복 관측과 실제 손실 원인을 분리한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws21.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s22-1">
+<span class="num">22-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>재전송</dt>
+<dd>전에 보낸 데이터 범위를 다시 보냄</dd>
+</div>
+<div>
+<dt>중복</dt>
+<dd>같은 것이 두 번 이상 나타남</dd>
+</div>
+<div>
+<dt>수신 공간</dt>
+<dd>받는 쪽이 더 받아둘 수 있는 여유</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-22-concept-0">
+<h2 id="s22-2">
+<span class="num">22-2</span>쉽게 풀어 읽기</h2>
+<p>답을 못 들으면 같은 말을 다시 묻는 경우가 있습니다. TCP도 확인을 얻지 못하면 데이터를 다시 보낼 수 있습니다.</p>
+<p>하지만 파일에 같은 내용이 두 번 있다고 어디에서 사라졌는지 바로 알 수는 없습니다. 원래 데이터가 사라졌을 수도, 돌아오는 확인이 사라졌을 수도 있습니다. 기록이 중복됐을 수도 있습니다.</p>
+<p>처음에는 같은 SEQ·길이·내용을 비교하세요. 자동으로 붙는 재전송 경고는 그다음 참고합니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 24 · 재전송 하나에도 원인은 여러 개</div>
+<div class="diagram-scroll" tabindex="0" aria-label="재전송 하나에도 원인은 여러 개 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 335" role="img" aria-labelledby="fig-15-title fig-15-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-15-title">재전송 하나에도 원인은 여러 개</title>
+<desc id="fig-15-desc">실제 데이터가 손실된 경우와 데이터는 도착했지만 ACK가 손실된 경우 모두 재전송으로 이어질 수 있습니다. 수집 누락도 별도로 점검합니다.</desc>
+<defs>
+<marker id="fig-15-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="335" rx="12" fill="#fbfdfb"/>
+<text x="30" y="36" font-size="20" fill="#203e49" text-anchor="start" font-weight="700">같은 데이터가 재등장하는 두 가지 가설</text>
+<rect x="30" y="57" width="315" height="205" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="187" y="88" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">가설 A · 데이터 손실</text>
+<text x="187" y="129" font-size="19" fill="#203e49" text-anchor="middle" font-weight="400">데이터 → ×</text>
+<text x="187" y="173" font-size="19" fill="#203e49" text-anchor="middle" font-weight="400">데이터 재전송 →</text>
+<text x="187" y="225" font-size="14" fill="#203e49" text-anchor="middle" font-weight="400">송신자는 확인을 못 받아 재시도</text>
+<rect x="375" y="57" width="315" height="205" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<text x="532" y="88" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">가설 B · ACK 손실</text>
+<text x="532" y="129" font-size="19" fill="#203e49" text-anchor="middle" font-weight="400">데이터 → 도착</text>
+<text x="532" y="173" font-size="19" fill="#203e49" text-anchor="middle" font-weight="400">← ACK ×</text>
+<text x="532" y="225" font-size="14" fill="#203e49" text-anchor="middle" font-weight="400">송신자는 확인을 못 받아 재시도</text>
+<text x="360" y="306" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">재전송 관측 ≠ 어느 링크에서 무엇이 사라졌는지 확정</text>
+</svg>
+</div>
+<figcaption>실제 데이터가 손실된 경우와 데이터는 도착했지만 ACK가 손실된 경우 모두 재전송으로 이어질 수 있습니다. 수집 누락도 별도로 점검합니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>파일 D의 #4와 #5는 HELLO라는 5바이트를 같은 시작 번호로 보냅니다. 간격은 1초입니다. 이것만으로 손실 장소는 확정하지 않습니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>파일 D에서 #4와 #5를 찾습니다.</li>
+<li>시작 번호와 데이터 길이를 비교합니다.</li>
+<li>확인된 사실과 모르는 원인을 한 줄씩 적습니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s22-3">
+<span class="num">22-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-22-1" data-key="21-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-22-concept-0">쉽게 풀어 읽기 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 같은 바이트 재전송을 보았을 때 바로 알 수 없는 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q21-0" value="0">
+<span>같은 범위가 다시 보인다는 사실</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q21-0" value="1">
+<span>정확한 손실 위치</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="21">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<details class="advanced-section">
+<summary>실무로 더 깊게 · 두 번째 읽기<small>쉬운 설명이 익숙해진 뒤 열어보세요. 실제 필드·필터·예외·심화 문제를 다룹니다.</small>
+</summary>
+<div class="advanced-inner">
+<p class="advanced-intro">여기부터는 심화 내용입니다. 처음 읽는 중이면 접어두고 다음 단원으로 이동해도 됩니다. 전문가 과정에서는 실습과 근거 검증까지 수행하세요.</p>
+<div class="learning-primer">
+<div class="eyebrow">먼저 이해하고 → 관찰하고 → 문제 풀기</div>
+<p>아래 그림과 필수 설명을 먼저 읽으세요. 문제는 이 단원에서 배운 개념으로 풀 수 있도록 연결했습니다.</p>
+</div>
+<section class="concept-primer">
+<h3>문제를 풀기 전에 꼭 배울 내용</h3>
+<p class="muted">정답을 외우기보다 원리와 풀이 방법을 익히세요. 이 내용은 접지 않고 먼저 보여줍니다.</p>
+<section class="concept-card" id="lesson-22-concept-1">
+<div class="concept-index">필수 개념 01</div>
+<h4>ZeroWindow는 받는 쪽의 공간 신호입니다</h4>
+<p>TCP 수신자가 Window=0을 광고하면 현재 더 받을 수 있는 공간이 없음을 나타냅니다. 먼저 그 패킷을 보낸 쪽이 누구인지 확인하고, 해당 수신자의 버퍼·앱 처리·지속 시간을 봅니다. 공격 명령이나 송신 회선 단절 표시가 아닙니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>서버가 클라이언트에게 ZeroWindow를 보냈다면 서버가 받는 방향의 여유를 봅니다. 반대 방향까지 자동으로 같은 상태라고 단정하지 않습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · “어느 쪽이 0을 광고했는가?”를 빠뜨리면 조사 대상이 뒤집힙니다.</p>
+<a class="concept-question" href="#question-22-2">이 개념을 쓰는 확인 문제 1로 이동 ↓</a>
+</section>
+<section class="concept-card" id="lesson-22-concept-2">
+<div class="concept-index">필수 개념 02</div>
+<h4>재전송 비율은 정의부터 정해야 합니다</h4>
+<p>자동 분류된 재전송 10개를 전체 1000프레임으로 나누면 1%입니다. TCP 데이터 세그먼트 200개로 나누면 5%입니다. 같은 파일도 분모가 달라 값이 달라집니다. 캡처 중복·누락·재정렬이 자동 분류에 영향을 주므로 이 비율을 그대로 실제 회선 손실률로 쓰지 않습니다.</p>
+<div class="worked-example">
+<strong>예를 들어 생각해 보기</strong>
+<p>분석 보고서에는 “Wireshark 분류 재전송 수 / TCP 데이터 세그먼트 수”처럼 분자와 분모를 적습니다.</p>
+</div>
+<p>
+<b>헷갈리기 쉬운 점</b> · 실제 손실 위치는 단일 파일의 경고 개수보다 양방향·양측 관측과 원시 SEQ 범위로 검증합니다.</p>
+<a class="concept-question" href="#question-22-3">이 개념을 쓰는 확인 문제 2로 이동 ↓</a>
+</section>
+</section>
+<div class="reading-divider">
+<span>이제 실제 화면과 실습으로 연결해 볼까요?</span>
+</div>
+<p>Wireshark의 TCP 분석 표시는 관찰한 패킷 순서와 상태에 따른 <b>분석 결과</b>입니다. 실제 손실뿐 아니라 수집 누락·재정렬·중복 캡처가 비슷한 표시를 만들 수 있습니다.</p>
+<div class="codebox">
+<div class="codehead">
+<span>표시 필터</span>
+<button class="copy" type="button">복사</button>
+</div>
+<pre>
+<code>tcp.analysis.retransmission or tcp.analysis.fast_retransmission
+tcp.analysis.duplicate_ack
+tcp.analysis.out_of_order
+tcp.analysis.zero_window
+tcp.analysis.window_full
+tcp.analysis.lost_segment</code>
+</pre>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>관찰</th>
+<th>가능한 의미</th>
+<th>추가 확인</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>같은 SEQ·길이 재등장</td>
+<td>재전송 또는 중복 캡처</td>
+<td>시간차·payload·수집 구성·ACK 진행</td>
+</tr>
+<tr>
+<td>Duplicate ACK</td>
+<td>빠진 구간 대기 또는 재정렬</td>
+<td>누락 SEQ 범위·SACK·뒤따른 재전송</td>
+</tr>
+<tr>
+<td>Previous segment not captured</td>
+<td>기대하던 SEQ가 보이지 않음</td>
+<td>중간 캡처 시작·드롭·반대 경로</td>
+</tr>
+<tr>
+<td>ZeroWindow</td>
+<td>광고자가 당장 받을 공간 부족</td>
+<td>어느 쪽이 광고했나·지속 시간·앱 부하</td>
+</tr>
+<tr>
+<td>Window Full</td>
+<td>관찰상 수신 윈도우를 채움</td>
+<td>수신자 처리와 윈도우 갱신</td>
+</tr>
+<tr>
+<td>RST</td>
+<td>연결 종료/거절</td>
+<td>보낸 방향·연결 단계·방화벽/앱 로그</td>
+</tr>
+</tbody>
+</table>
+</div>
+<section class="lab">
+<div class="eyebrow">HANDS-ON · 직접 해보기</div>
+<h3>같은 바이트가 다시 등장하는 이유</h3>
+<p>
+<b>준비</b> · 파일 D: 04-retransmission.pcap</p>
+<aside class="box tip">
+<strong>실습 전에 알아둘 원리</strong>
+<p>SEQ와 길이가 같고 payload도 같으면 같은 바이트 범위가 반복 기록된 것입니다. 실제 데이터 손실, ACK 손실, 중복 수집 등 어떤 설명이 맞는지는 추가 검증이 필요합니다. 단일 관측 파일은 두 번 등장했다는 사실과 정확한 손실 위치를 서로 다르게 뒷받침합니다.</p>
+</aside>
+<ol>
+<li>tcp.stream == 0으로 전체 흐름을 봅니다.</li>
+<li>#4와 #5의 SEQ·tcp.len·payload를 비교합니다.</li>
+<li>두 프레임 사이 시간차를 계산합니다.</li>
+<li>#6의 ACK가 어느 바이트까지 확인하는지 봅니다.</li>
+</ol>
+<aside class="box tip">
+<strong>관찰할 결과</strong>
+<p>#4와 #5는 동일한 5바이트 HELLO, 간격 1.000초입니다. #6은 상대 ACK=6입니다.</p>
+</aside>
+<p>
+<b>안 보인다면</b> · 자동 경고 라벨은 버전·분석 설정에 따라 달라질 수 있습니다. 바이트와 SEQ 비교를 먼저 하세요.</p>
+<p>
+<b>생각할 문제</b> · 이 파일 하나로 “서버 직전 링크에서 데이터가 손실됐다”고 말할 수 있나요?</p>
+<details>
+<summary>모범 답안과 판단 근거</summary>
+<div class="detail-body">
+<p>아닙니다. 데이터 손실·ACK 손실·수집 누락 등의 원인이 남습니다. 같은 바이트 재전송이 관측된다는 것과 손실 위치는 다른 주장입니다.</p>
+</div>
+</details>
+</section>
+<details>
+<summary>심화 · 재전송 비율을 보고할 때</summary>
+<div class="detail-body">
+<p>분모를 명시하세요. 전체 프레임 대비인지, TCP 데이터 세그먼트 대비인지, 바이트 대비인지에 따라 비율이 달라집니다. 중복 캡처·캡처 시작 경계·재정렬·상태 추정 오류를 검토하지 않은 자동 경고 개수는 실제 회선 손실률이 아닙니다. 정상 기간과 같은 기준으로 비교합니다.</p>
+</div>
+</details>
+<p class="source">공식 참고 · <a href="https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis" target="_blank" rel="noopener noreferrer">Wireshark TCP 분석 로직 ↗</a>
+</p>
+<section class="quiz">
+<h3>심화 설명까지 읽은 뒤 풀어보세요</h3>
+<div class="quiz-card" id="question-22-2" data-key="21-1">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-22-concept-1">ZeroWindow는 받는 쪽의 공간 신호입니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. ZeroWindow를 광고한 쪽은 무엇을 알리는가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q21-1" value="0">
+<span>지금 받을 여유가 없음을 알린다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q21-1" value="1">
+<span>상대를 해킹 중이라고 알린다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+<div class="quiz-card" id="question-22-3" data-key="21-2">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-22-concept-2">재전송 비율은 정의부터 정해야 합니다 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>2. 재전송 경고 수 / 전체 프레임 수 = 실제 링크 손실률인가?</legend>
+<label class="quiz-option">
+<input type="radio" name="q21-2" value="0">
+<span>항상 같다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q21-2" value="1">
+<span>같다고 할 수 없다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<label class="deep-progress">
+<input type="checkbox" class="advanced-completion" data-index="21">심화 설명과 문제도 학습했어요</label>
+</div>
+</details>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

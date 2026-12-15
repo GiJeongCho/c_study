@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 02 · 컴퓨터도 질문하고 답합니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws02">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 01 · 컴퓨터 대화부터</p>
+  <div class="bignum">02</div>
+  <h1>컴퓨터도 질문하고 답합니다</h1>
+  <p class="lede">누가 질문하고 누가 답하는지 구분한다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws01.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s02-1">
+<span class="num">02-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>클라이언트</dt>
+<dd>어떤 일을 요청하는 쪽</dd>
+</div>
+<div>
+<dt>서버</dt>
+<dd>요청을 받아 일을 하는 쪽</dd>
+</div>
+<div>
+<dt>응답</dt>
+<dd>요청에 대한 답</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-2-concept-0">
+<h2 id="s02-2">
+<span class="num">02-2</span>쉽게 풀어 읽기</h2>
+<p>가게에서 “빵 하나 주세요”라고 말하면 직원이 답합니다. 컴퓨터 프로그램도 다른 프로그램에 요청을 보내고 답을 받습니다.</p>
+<p>브라우저로 웹페이지를 열 때는 브라우저가 요청하는 쪽, 웹서비스가 받는 쪽입니다. 역할에 따라 클라이언트와 서버라고 부릅니다.</p>
+<p>서버가 반드시 특별히 생긴 큰 컴퓨터일 필요는 없습니다. 내 노트북 안의 프로그램도 요청을 받아주는 서버 역할을 할 수 있습니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 02 · 질문과 답, 방향부터 보기</div>
+<div class="diagram-scroll" tabindex="0" aria-label="질문과 답, 방향부터 보기 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 328" role="img" aria-labelledby="fig-31-title fig-31-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-31-title">질문과 답, 방향부터 보기</title>
+<desc id="fig-31-desc">클라이언트와 서버는 역할을 나타내는 말입니다. 화살표의 방향부터 읽어 보세요.</desc>
+<defs>
+<marker id="fig-31-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="328" rx="12" fill="#fbfdfb"/>
+<rect x="30" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="42" y="37" width="30" height="22" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 57 59 L 57 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 47 67 L 67 67" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="82" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">브라우저</text>
+<text x="82" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">요청하는 쪽</text>
+<rect x="440" y="20" width="250" height="82" rx="12" fill="#e9f4ef" stroke="#b9d6ce"/>
+<rect x="453" y="34" width="28" height="43" rx="3" fill="#fff" stroke="#56817d"/>
+<path d="M 459 44 L 475 44" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 54 L 475 54" fill="none" stroke="#56817d" stroke-width="2"/>
+<path d="M 459 64 L 475 64" fill="none" stroke="#56817d" stroke-width="2"/>
+<text x="492" y="54" font-size="17" fill="#203e49" text-anchor="start" font-weight="700">웹서비스</text>
+<text x="492" y="80" font-size="14" fill="#536e76" text-anchor="start" font-weight="400">받아주는 쪽</text>
+<path d="M 155 112 L 155 312" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M 565 112 L 565 312" fill="none" stroke="#56817d" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="360" y="137" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">사진을 보여주세요.</text>
+<path d="M 155 150 L 565 150" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-31-arrow)"/>
+<text x="360" y="174" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">요청</text>
+<text x="360" y="213" font-size="18" fill="#203e49" text-anchor="middle" font-weight="700">여기 사진이 있습니다.</text>
+<path d="M 565 226 L 155 226" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-31-arrow)"/>
+<text x="360" y="250" font-size="14" fill="#536e76" text-anchor="middle" font-weight="400">응답</text>
+</svg>
+</div>
+<figcaption>클라이언트와 서버는 역할을 나타내는 말입니다. 화살표의 방향부터 읽어 보세요.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>“사진을 주세요”가 요청이고 “여기 있습니다”가 응답입니다. “찾을 수 없습니다”도 응답입니다. 아무 답이 없는 것과는 다릅니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>종이에 두 상자를 그리고 브라우저·웹서비스라고 씁니다.</li>
+<li>브라우저에서 웹서비스로 요청 화살표를 그립니다.</li>
+<li>반대로 응답 화살표를 그립니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s02-3">
+<span class="num">02-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-2-1" data-key="1-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-2-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. “그 자료는 없습니다”라는 메시지를 받았다면?</legend>
+<label class="quiz-option">
+<input type="radio" name="q1-0" value="0">
+<span>답을 받은 것이다</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q1-0" value="1">
+<span>답이 전혀 없었던 것이다</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="1">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>

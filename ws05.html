@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wireshark 05 · 같은 동네인지 구분하는 기준</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/wireshark.css">
+</head>
+<body data-ch="ws05">
+<header class="topbar">
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sidebar">목차</button>
+  <a class="brand" href="index.html"><b>C</b>금융 IT 마스터</a>
+  <span class="where"></span>
+  <span class="progress"></span>
+</header>
+<div class="layout">
+<nav id="sidebar" class="sidebar" aria-label="과정 목차"></nav>
+<div class="page">
+<main class="content">
+
+<header class="ch-head">
+  <p class="eyebrow">WIRESHARK · 01 · 컴퓨터 대화부터</p>
+  <div class="bignum">05</div>
+  <h1>같은 동네인지 구분하는 기준</h1>
+  <p class="lede">주소만 보고 범위를 짐작하지 않는다.</p>
+</header>
+<p class="prerequisite">앞 단원이 어렵지 않았다면 계속하세요. 막히면 <a class="course-jump" href="ws04.html">이전 단원으로 돌아가기</a>
+</p>
+<section class="new-words">
+<h2 id="s05-1">
+<span class="num">05-1</span>처음 보는 말은 3개만</h2>
+<dl>
+<div>
+<dt>서브넷</dt>
+<dd>주소를 일정 범위로 나눈 네트워크</dd>
+</div>
+<div>
+<dt>마스크</dt>
+<dd>어디까지가 같은 범위인지 정하는 정보</dd>
+</div>
+<div>
+<dt>게이트웨이</dt>
+<dd>다른 범위로 갈 때 선택될 수 있는 다음 장치</dd>
+</div>
+</dl>
+</section>
+<section class="plain-lesson" id="lesson-5-concept-0">
+<h2 id="s05-2">
+<span class="num">05-2</span>쉽게 풀어 읽기</h2>
+<p>우편번호의 일부가 같아도 같은 건물이라는 뜻은 아닙니다. IP 주소도 숫자가 비슷하다는 이유만으로 같은 네트워크라고 정하지 않습니다. 마스크를 함께 봅니다.</p>
+<p>처음에는 계산보다 설정에서 IP·마스크·게이트웨이 세 항목을 찾는 것이 목표입니다. /24는 마스크를 짧게 쓰는 표기이며 255.255.255.0과 대응합니다.</p>
+<p>192.0.2.10/24의 일반적인 예에서는 192.0.2.0~255가 같은 범위입니다. .0은 네트워크, .255는 브로드캐스트, .1~.254는 호스트 주소로 사용합니다. 다른 마스크는 범위가 달라집니다.</p>
+</section>
+<figure class="teaching-figure">
+<div class="figure-label">그림 05 · 동네 경계를 먼저 확인</div>
+<div class="diagram-scroll" tabindex="0" aria-label="동네 경계를 먼저 확인 그림. 좁은 화면에서는 좌우로 이동할 수 있습니다.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 286" role="img" aria-labelledby="fig-34-title fig-34-desc" style="font-family:Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif">
+<title id="fig-34-title">동네 경계를 먼저 확인</title>
+<desc id="fig-34-desc">입문 예시는 일반적인 /24 서브넷입니다. 예외 구성과 더 세밀한 범위 계산은 ARP 실무 설명에서 다룹니다.</desc>
+<defs>
+<marker id="fig-34-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+<path d="M0,0 L0,6 L8,3 z" fill="#56817d"/>
+</marker>
+</defs>
+<rect width="720" height="286" rx="12" fill="#fbfdfb"/>
+<rect x="40" y="24" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="51" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">01</text>
+<text x="110" y="52" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">IP</text>
+<text x="110" y="75" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">내 주소를 읽습니다. 예: 192.0.2.10</text>
+<path d="M 360 88 L 360 103" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-34-arrow)"/>
+<rect x="40" y="106" width="640" height="64" rx="12" fill="#edf2f7" stroke="#b9d6ce"/>
+<text x="65" y="133" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">02</text>
+<text x="110" y="134" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">마스크</text>
+<text x="110" y="157" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">범위를 읽습니다. 예: /24</text>
+<path d="M 360 170 L 360 185" fill="none" stroke="#56817d" stroke-width="2" marker-end="url(#fig-34-arrow)"/>
+<rect x="40" y="188" width="640" height="64" rx="12" fill="#eaf4f0" stroke="#b9d6ce"/>
+<text x="65" y="215" font-size="18" fill="#087c78" text-anchor="start" font-weight="700">03</text>
+<text x="110" y="216" font-size="19" fill="#203e49" text-anchor="start" font-weight="700">경로</text>
+<text x="110" y="239" font-size="15" fill="#203e49" text-anchor="start" font-weight="400">같은 범위인지, 다음 장치로 넘길지 확인합니다.</text>
+</svg>
+</div>
+<figcaption>입문 예시는 일반적인 /24 서브넷입니다. 예외 구성과 더 세밀한 범위 계산은 ARP 실무 설명에서 다룹니다.</figcaption>
+</figure>
+<section class="box why">
+<h3>예제로 한 번 더</h3>
+<p>192.0.2.10/24에서 .20은 같은 범위, 198.51.100.20은 다른 범위입니다. 지금은 /25 계산을 외우지 말고 마스크에 따라 범위가 바뀐다는 점만 이해합니다.</p>
+</section>
+<section class="box key">
+<h3>작은 연습 · 이것만 해보세요</h3>
+<ol>
+<li>ipconfig /all의 IP·마스크·게이트웨이를 찾습니다.</li>
+<li>세 값을 한 줄에 기록합니다.</li>
+<li>“끝이 .255면 항상 내 브로드캐스트”라는 생각을 버립니다.</li>
+</ol>
+</section>
+<section class="quiz">
+<h2 id="s05-3">
+<span class="num">05-3</span>이 설명만으로 풀어보세요</h2>
+<div class="quiz-card" id="question-5-1" data-key="4-0">
+<p class="quiz-prerequisite">먼저 배운 내용 · <a href="#lesson-5-concept-0">쉽게 풀어 읽기와 계산 예제 ↗ 설명 다시 읽기</a>
+</p>
+<fieldset>
+<legend>1. 같은 서브넷인지 판단할 때 IP와 함께 필요한 것은?</legend>
+<label class="quiz-option">
+<input type="radio" name="q4-0" value="0">
+<span>서브넷 마스크</span>
+</label>
+<label class="quiz-option">
+<input type="radio" name="q4-0" value="1">
+<span>컴퓨터 배경화면</span>
+</label>
+</fieldset>
+<button class="grade">정답 확인</button>
+<p class="quiz-feedback" role="status">
+</p>
+</div>
+</section>
+<footer class="chapter-footer">
+<label class="complete-label">
+<input type="checkbox" class="completion" data-index="4">이번 설명을 익혔어요</label>
+<span class="muted">정답보다 이유를 내 말로 설명해 보세요.</span>
+</footer>
+<div id="toast" role="status"></div>
+</main>
+<aside class="rail" aria-label="이 페이지 목차"></aside>
+</div></div>
+<script src="assets/ws-data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/wireshark.js"></script>
+</body></html>
