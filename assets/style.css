@@ -113,7 +113,11 @@ hr { border: 0; border-top: 1px solid var(--rule); margin-block: 2.5rem; }
   border-bottom: 1px solid var(--rule);
 }
 .topbar .brand { font-weight: 700; color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.topbar .brand b { font-family: var(--f-mono); background: var(--accent); color: var(--accent-ink); padding: 1px 7px; border-radius: 4px; font-size: var(--fs-1); }
+@media (max-width: 640px) {
+  .topbar .brand { white-space: normal; word-break: keep-all; font-size: .9rem; line-height: 1.35; text-wrap: balance; }
+  .topbar .where { display: none; }
+  .topbar .menu-btn { flex-shrink: 0; }
+}
 .topbar .where { color: var(--muted); font-size: var(--fs-0); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
 .menu-btn {
   display: none; border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
